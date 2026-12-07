@@ -1,0 +1,9 @@
+#connector-tools{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;color:var(--muted);font-size:12px}
+#connector-tools .cnx-button{display:inline-flex;align-items:center;gap:5px;min-height:31px;padding:4px 9px;border:1px solid #a8c6b5;border-radius:7px;color:#245b48;background:#f8fcf8;font-size:13px;white-space:nowrap}
+.cnx-button::before{content:'↗';font-size:16px;line-height:1;font-weight:700}
+#connector-tools .cnx-button:hover{background:#e7f2e9}
+#connector-tools .cnx-button[aria-pressed=true]{color:#fff;background:#215e4a;border-color:#215e4a}
+.cnx-hint{min-width:0;overflow-wrap:anywhere}
+.cnx-warning{flex-basis:100%;color:#835319}.cnx-warning[hidden],.cnx-outline[hidden]{display:none}
+.cnx-outline{position:fixed;box-sizing:border-box;pointer-events:none;border:2px dashed #0c7958;outline:1px solid #fff;outline-offset:1px;z-index:80}
+@media(forced-colors:active){.cnx-button[aria-pressed=true],.cnx-outline{outline:2px solid Highlight}}

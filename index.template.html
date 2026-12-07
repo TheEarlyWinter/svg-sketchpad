@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>矢量小画板 1.1</title>
+<style>
+:root{color-scheme:light;--ink:#152d26;--muted:#546b61;--line:#dce6df;--accent:#125c47;--paper:#fcfdfb;font:14px/1.45 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:#eef3ec}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 22px;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap}h1{font-size:20px;margin:0;font-weight:750}header small{color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:7px}button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #cbdad0;background:white;color:var(--ink);border-radius:8px;padding:8px 12px}button:hover{background:#e9f3eb}button:disabled{opacity:.42;cursor:default}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{background:#194b3d}main{display:grid;grid-template-columns:215px minmax(230px,1fr) 240px;min-height:0}.panel{background:var(--paper);padding:17px 13px;overflow:auto;max-height:calc(100vh - 110px)}.panel:first-child{border-right:1px solid var(--line)}.inspector{border-left:1px solid var(--line)}h2{font-size:13px;margin:0 0 12px;letter-spacing:.08em}#layers .layer-row{display:flex;gap:2px}#layers .layer-row .twisty{width:28px;flex:none;padding:4px;text-align:center}#layers button{display:block;width:100%;min-width:0;margin:2px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;border-color:transparent;padding-block:6px}#layers button:hover,#layers button[aria-current=true]{background:#e3f3e8;border-color:#c8decd}#board{display:grid;grid-template-rows:auto 1fr;min-width:0;min-height:65vh;background-color:#edf3ea;background-image:radial-gradient(#b9cbbd 1px,transparent 1px);background-size:17px 17px}#board.over{outline:3px solid var(--accent);outline-offset:-4px}.caption{align-self:start;margin:13px 16px;color:var(--muted);font-size:12px}#stage{font:normal 16px/normal serif;color:#000;display:grid;place-items:center;padding:20px;min-width:0;overflow:auto;touch-action:none}#stage > svg{display:block;max-width:100%;max-height:64vh;height:auto;background:white;box-shadow:0 12px 38px #18362a22}#stage svg [data-sketch-select]{outline:2px dashed #168460;outline-offset:3px}#stage svg *{cursor:default}#selected{font-weight:650;overflow-wrap:anywhere}label{display:grid;gap:5px;margin:12px 0;color:var(--muted)}input:not([type=file]),textarea{border:1px solid #cad9cf;border-radius:7px;padding:7px 8px;width:100%;color:var(--ink);background:#fff}textarea{min-height:120px;resize:vertical}footer{padding:10px 18px;background:var(--paper);border-top:1px solid var(--line);color:var(--muted);min-height:40px}dialog{border:1px solid var(--line);border-radius:14px;padding:19px;width:min(680px,92vw);color:var(--ink)}dialog::backdrop{background:#112e24a0}dialog textarea{height:40vh;font-family:monospace}dialog footer{display:flex;justify-content:flex-end;gap:8px;padding:10px 0 0}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #17775c;outline-offset:2px}@media(max-width:750px){main{grid-template-columns:140px 1fr}.inspector{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.panel{max-height:none}#board{min-height:50vh}#stage{padding:8px}#stage > svg{max-height:50vh}}
+.layer-searchbar{display:flex;gap:4px;align-items:stretch;margin:0 0 6px}
+.layer-searchbar input{min-width:0;padding-inline:7px}
+.layer-searchbar button{padding:4px 7px;white-space:nowrap}
+#layer-matches{font-size:12px;color:var(--muted);margin:0 0 7px}
+#layer-matches:empty{display:none}
+#layer-name-help{display:block;color:var(--muted);margin:-4px 0 10px;font-size:12px}
+
+
+.layer-name-row{display:flex;align-items:end;gap:5px;margin:10px 0}.layer-name-row label{flex:1;min-width:0;margin:0}.layer-name-row button{flex:none;white-space:nowrap;padding-inline:7px}
+/* EXTENSION_STYLES */
+</style>
+<header><div><h1>矢量小画板</h1><small>本地编辑 · 矢量另存 · 无需账户</small></div><nav aria-label="文件和编辑">
+<button id="templates" class="primary" type="button">图稿模板</button><button id="personal-launcher" type="button">我的模板</button><button id="new-canvas" type="button">新建画布</button><button id="open">打开 SVG</button><button id="drafts" type="button">本机草稿</button><button id="source">源码 / 粘贴</button><button id="undo" title="Ctrl+Z">撤销</button><button id="redo" title="Ctrl+Shift+Z">重做</button><button id="export-options" type="button" class="primary">导出设置</button><button id="save" title="快速导出可编辑 SVG">导出 SVG</button><button id="png" title="快速导出透明 PNG">导出 PNG</button>
+<button id="agent" type="button">Agent 修改单</button><button id="agent-batch" type="button">Agent 批量修改</button></nav><input id="file" type="file" accept=".svg,image/svg+xml" hidden></header>
+<main><aside class="panel"><h2>图层</h2><div class="layer-searchbar"><input id="layer-search" type="search" aria-label="搜索图层" placeholder="搜索图层" maxlength="120" autocomplete="off"><button id="layer-clear" type="button" aria-label="清除图层搜索">清除</button></div><p id="layer-matches" role="status" aria-live="polite"></p><div id="layers"></div></aside>
+
+<section id="board" aria-label="画布"><div class="caption"><div id="draw-tools" aria-label="绘图工具"></div><div id="connector-tools" aria-label="连接工具"></div><div id="layout-tools" aria-label="排版工具"></div><strong id="filename"></strong> · 也可拖入 SVG</div><div id="stage"></div></section>
+<aside class="panel inspector"><h2>属性</h2><p id="selected"></p><div id="beginnerTools"></div><div id="fields"></div></aside></main>
+<footer id="status" role="status"></footer>
+<dialog id="dialog"><strong>SVG 源码</strong><label>可粘贴完整静态 SVG，修改后点应用<textarea id="code" spellcheck="false"></textarea></label><p id="source-error" role="alert" style="color:#942c23;margin:4px 0"></p><footer><button id="cancel">取消</button><button id="apply" class="primary">应用</button></footer></dialog>
+<dialog id="personal-dialog" aria-labelledby="personal-heading">
+<h2 id="personal-heading">我的模板</h2>
+<p id="personal-help">模板保存在本机，包含当前图稿的内容；用模板打开的是可编辑副本。</p>
+<div class="personal-tools"><button id="personal-new" type="button" class="primary">把当前画布存为模板</button><button id="personal-import" type="button">从 SVG 导入模板</button><input id="personal-file" type="file" accept=".svg,image/svg+xml" hidden></div>
+<p id="personal-status" role="status"></p>
+<div class="personal-grid">
+<div id="personal-list" aria-label="已保存的模板"></div>
+<div>
+<form id="personal-form" hidden>
+<label>模板名称<input id="personal-name" name="template-name" type="text" maxlength="128" placeholder="例如：每周组会流程图"></label>
+<p id="personal-import-info" role="status"></p><img id="personal-import-preview" hidden alt="将导入的 SVG 模板预览"><label id="personal-import-warning" hidden><input id="personal-import-confirm" type="checkbox">接受只保存静态副本</label><div class="personal-actions"><button id="personal-save" type="submit" class="primary">保存到本机</button><button id="personal-save-cancel" type="button">取消保存</button></div>
+</form>
+<section id="personal-detail" hidden aria-labelledby="personal-preview-label">
+<strong id="personal-preview-label"></strong>
+<img id="personal-preview" alt="所选模板的预览">
+<label id="personal-warning" hidden><input type="checkbox" id="personal-consent">当前图稿有改动，确认切换到模板副本。</label>
+<div class="personal-actions"><button id="personal-open" type="button" class="primary">打开副本</button><button id="personal-backup" type="button">导出模板 SVG</button><button id="personal-rename" type="button">改名</button><button id="personal-delete" type="button">删除模板</button></div>
+<div id="personal-delete-check" hidden><p>确定删除这份本机模板？已打开的副本不会被删除。</p><div class="personal-actions"><button id="personal-delete-cancel" type="button">取消删除</button><button id="personal-delete-confirm" type="button">确认删除</button></div></div>
+</section>
+</div></div>
+<p id="personal-error" role="alert"></p>
+<footer><button id="personal-close" type="button">返回画布</button></footer>
+</dialog>
+<dialog id="export-dialog" aria-labelledby="export-heading">
+<form id="export-form" novalidate>
+<h2 id="export-heading">导出设置</h2>
+<p class="export-help">下载一份新文件，不改当前图稿。</p>
+<label for="export-name">文件名<input id="export-name" type="text" maxlength="110" autocomplete="off" autofocus></label>
+<label for="export-format">格式<select id="export-format"><option value="png">PNG 图片 · 适合插入 PPT</option><option value="svg">SVG 矢量图 · 可再编辑</option></select></label>
+<div id="export-png-settings">
+<label for="export-size">图片尺寸<select id="export-size"><option value="recommended">清晰版（约 2 倍）</option><option value="original">原尺寸（约 1 倍）</option><option value="custom">自定长边像素</option></select></label>
+<label id="export-edge-wrap" for="export-edge" hidden>长边像素（1–4096）<input id="export-edge" type="number" min="1" max="4096" step="1" value="2400"></label>
+<p class="export-help">等比例缩放，长边最多 4096 像素。</p>
+<label for="export-background">背景<select id="export-background"><option value="transparent">保留透明区域</option><option value="white">透明区域填白</option></select></label>
+<p class="export-help">图里已经画好的底色会保留。</p>
+</div>
+<p id="export-summary" role="status" aria-live="polite"></p><p id="export-error" role="alert"></p>
+<footer><button type="button" id="export-close">返回画布</button><button type="submit" class="primary" id="export-go">下载文件</button></footer>
+</form></dialog>
+<dialog id="discard-dialog"><h2 id="discard-heading">要打开另一张图吗？</h2><p>当前画布已修改。打开后会清空当前撤销记录，请先确认你已导出想保留的版本。</p><footer><button id="discard-cancel" autofocus>返回画布</button><button id="discard-confirm">继续打开</button></footer></dialog><template id="demo"><svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#448d74"/></marker><linearGradient id="water"><stop stop-color="#deeee6"/><stop offset="1" stop-color="#cceadf"/></linearGradient></defs>
+<rect id="背景" x="0" y="0" width="760" height="460" fill="#f9fbf5"/>
+<text id="标题" x="55" y="73" font-size="32" font-weight="700" fill="#184d3e" font-family="sans-serif">光响应相变示意图</text>
+<text id="副标题" x="57" y="110" font-size="16" fill="#537466" font-family="sans-serif">点选元素改字、换色，或拖动位置</text>
+<g id="固态卡片"><rect x="56" y="165" width="238" height="210" rx="23" fill="#e5ebd7"/><path d="M113 268l63-38 63 38-63 37zM113 268v22l63 37 63-37v-22" stroke="#49673d" stroke-width="3" fill="#b6c98d"/><text x="175" y="211" text-anchor="middle" font-size="24" font-family="sans-serif" fill="#2d5032">固态</text></g>
+<g id="转换箭头"><path d="M321 264h112" stroke="#448d74" stroke-width="4" marker-end="url(#arrow)"/><text x="377" y="242" text-anchor="middle" fill="#25674f" font-size="18" font-family="sans-serif">照光</text></g>
+<g id="液态卡片"><rect x="466" y="165" width="238" height="210" rx="23" fill="url(#water)"/><path d="M522 292c25-18 40-21 63-10s44 11 63-10v38h-126z" fill="#7bbca9"/><text x="585" y="211" text-anchor="middle" font-size="24" font-family="sans-serif" fill="#205948">液态</text></g>
+<text x="56" y="419" font-size="13" fill="#60776a" font-family="sans-serif">编辑演示 · 非实验结论</text>
+</svg></template>
+<script>
+'use strict';
+const controls=new Map(Array.from(document.querySelectorAll('[id]'),n=>[n.id,n]));
+const $=id=>controls.get(id), NS='http://www.w3.org/2000/svg';
+const shape=new Set('g path rect circle ellipse line polyline polygon text tspan use image'.split(' '));
+const supported=new Set([...shape,...'svg defs title desc linearGradient radialGradient stop pattern clipPath mask marker symbol filter feBlend feColorMatrix feComponentTransfer feComposite feFlood feFuncA feFuncB feFuncG feFuncR feGaussianBlur feMerge feMergeNode feOffset'.split(' ')]);
+const css=new Set('fill fill-rule fill-opacity stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-opacity stroke-miterlimit opacity color font-family font-weight font-size font-style text-anchor dominant-baseline stop-color stop-opacity display visibility paint-order vector-effect'.split(' '));
+const localUrl=/^url\(\s*["']?#[\w.:\-\u0080-\uffff]+["']?\s*\)$/;
+const svgLimit=4*1024*1024;
+const imageData=/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i;
+let root,selected=null,drag=null,base='画板.svg',past=[],future=[],removed=0;
+let snapshotAtOpen = null; const xml=new XMLSerializer(); const collapsed=new WeakSet();
+function notify(msg){$('status').textContent=msg}
+function svgIntrinsicLength(value){
+ const m=/^\s*(\+?(?:\d+(?:\.\d*)?|\.\d+))(px|in|cm|mm|q|pt|pc)?\s*$/i.exec(value||'');
+ if(!m)return 0;const scales={px:1,in:96,cm:96/2.54,mm:96/25.4,q:96/101.6,pt:96/72,pc:16};
+ const n=Number(m[1])*scales[(m[2]||'px').toLowerCase()];return Number.isFinite(n)&&n>0?n:0;
+}
+const cleanLayerName=value=>Array.from(String(value??'').replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/gu,' ').trim()).slice(0,64).join('').trimEnd();
+const customLayerName=n=>cleanLayerName(n.getAttribute('data-sketch-label'));
+const explicitLayerName=n=>customLayerName(n)||cleanLayerName(n.getAttribute('data-sketch-label-default'));
+
+
+function cleaned(input){
+ if(input.length>svgLimit)throw Error('文件过大，第一版支持 4 MiB 以内的 SVG。');
+ if(/<!DOCTYPE|<!ENTITY/i.test(input))throw Error('不支持外部文档类型或实体定义。');
+  let doc=new DOMParser().parseFromString(input,'image/svg+xml');
+ if(doc.documentElement.localName==='svg'&&!doc.documentElement.namespaceURI){
+  input=input.replace(/^(\s*(?:<\?xml[\s\S]*?\?>\s*)?(?:<!--[\s\S]*?-->\s*)*)<svg(?=\s|>)/i,'$1<svg xmlns="'+NS+'"');
+  doc=new DOMParser().parseFromString(input,'image/svg+xml');
+ }
+ const r=doc.documentElement;
+ if(r.localName!=='svg'||r.namespaceURI!==NS||doc.querySelector('parsererror'))throw Error('需要格式正确、带 xmlns 的完整 SVG，不是 HTML。');
+ const nodes=[r,...r.querySelectorAll('*')]; if(nodes.length>3500)throw Error('图层太多，第一版最多读取 3500 个元素。');
+ let stripped=0;const issues=[];
+ const issue=(kind,name,node)=>{stripped++;if(issues.length<100)issues.push({kind,name,element:node.localName,id:node.getAttribute('id')||''})};
+ for(const pi of doc.childNodes){if(pi.nodeType===7&&pi.target==='xml-stylesheet')issue('style','xml-stylesheet',r)} for(const n of nodes){
+  if(n.namespaceURI!==NS||!supported.has(n.localName)){issue('element',n.localName,n);n.remove();continue}
+  for(const a of [...n.attributes]){
+   const k=a.localName.toLowerCase(), v=a.value.trim();
+   const reject=()=>{issue('attribute',a.name,n);n.removeAttributeNode(a)};
+   if(k.startsWith('on')||k==='base'||k==='data-sketch-select'){reject();continue}
+   if((k==='data-sketch-label'||k==='data-sketch-label-default')&&!a.namespaceURI){const name=cleanLayerName(v);if(name)n.setAttribute(a.name,name);else n.removeAttributeNode(a);continue}
+   if(k==='href'){
+    if(!/^#[\w.:\-\u0080-\uffff]+$/.test(v)&&!(n.localName==='image'&&imageData.test(v)))reject();
+    continue;
+   }
+   if(k==='style'){
+    const kept=[];
+    for(const raw of v.split(';')){
+     if(!raw.trim())continue;
+     const cut=raw.indexOf(':'),p=cut<0?raw.trim():raw.slice(0,cut).trim(),val=cut<0?'':raw.slice(cut+1).trim();
+     if(!val||!css.has(p.toLowerCase())||/[\\@{}<>]/.test(val)||(/url\s*\(/i.test(val)&&!localUrl.test(val))){issue('style',p.slice(0,80)||'style',n);continue}
+     kept.push(p+':'+val);
+    }
+    const clean=kept.join('; ');if(clean)n.setAttribute('style',clean);else n.removeAttributeNode(a);
+   }else if((/url\s*\(/i.test(v)&&!localUrl.test(v))||k==='src'||(/[\\@{}]/.test(v)&&['filter','clip-path','mask','marker','marker-start','marker-mid','marker-end','fill','stroke','cursor'].includes(k))){reject()}
+  }
+ }
+ if(!r.hasAttribute('viewBox')){
+  const w=svgIntrinsicLength(r.getAttribute('width')),h=svgIntrinsicLength(r.getAttribute('height'));
+  if(w>0&&h>0)r.setAttribute('viewBox','0 0 '+w+' '+h);
+ }
+ return {r:document.importNode(r,true),stripped,issues};
+}
+function current(){const copy=root.cloneNode(true);copy.querySelectorAll('[data-sketch-select]').forEach(n=>n.removeAttribute('data-sketch-select'));return xml.serializeToString(copy)}
+function install(src,name,record=false,prepared=null){
+ const out=prepared||cleaned(src);if(!record&&root)globalThis.sketchDraftBeforeSwitch?.();drag=null;globalThis.sketchDrawingCancel?.();globalThis.sketchLayoutReset?.();globalThis.sketchConnectorReset?.();
+ if(record&&root){past.push(current());if(past.length>60)past.shift();future=[]}else if(!record){past=[];future=[]}
+ root=out.r;removed=out.stripped;if(name)base=name;if(!record)$('layer-search').value='';
+ $('stage').replaceChildren(root);$('filename').textContent=base;
+ selected=null;globalThis.sketchSyncConnectors?.();if(!record)snapshotAtOpen=current();refresh();globalThis.sketchFidelityReport?.(out.issues,out.stripped);if(record)globalThis.sketchDraftChanged?.();else globalThis.sketchDraftOpened?.();
+ notify(removed?'已打开。为安全或兼容性忽略了 '+removed+' 处动态内容或属性。':'已打开。选择物件就能修改。');
+}
+function snap(before){globalThis.sketchSyncConnectors?.();if(before!==current()){past.push(before);if(past.length>60)past.shift();future=[];globalThis.sketchDraftChanged?.()}buttons()}
+function buttons(){$('undo').disabled=!past.length;$('redo').disabled=!future.length}
+function travel(from,to){drag=null;globalThis.sketchDrawingCancel?.();if(!from.length)return;globalThis.sketchLayoutReset?.();globalThis.sketchConnectorReset?.();const entry=from.pop();to.push(current());root=cleaned(entry).r;$('stage').replaceChildren(root);selected=null;globalThis.sketchSyncConnectors?.();refresh();globalThis.sketchDraftChanged?.();notify('已'+(to===future?'撤销':'重做'))}
+function label(n){return explicitLayerName(n)||n.id||n.querySelector(':scope > title')?.textContent||({g:'分组',text:'文字',tspan:'文字片段',path:'路径',rect:'矩形',line:'线条',circle:'圆',ellipse:'椭圆',image:'图片',polygon:'多边形',polyline:'折线',use:'引用'}[n.localName]||n.localName)}
+function layers(){
+ const f=document.createDocumentFragment(), search=$('layer-search'), query=search.value.normalize('NFKC').trim().toLowerCase();
+ const visible=new Set();let matches=0;
+ const children=n=>Array.from(n.children).filter(c=>shape.has(c.localName));
+ if(query){
+  function find(n){
+   let found=false;
+   for(const c of children(n)){
+    const labelAndText=[label(c),c.id,(c.localName==='text'||c.localName==='tspan')?c.textContent.slice(0,256):''].join(' ').normalize('NFKC').toLowerCase();
+    const own=labelAndText.includes(query);if(own)matches++;
+    if(find(c)||own){visible.add(c);found=true}
+   }
+   return found;
+  }
+  find(root);
+ }
+ $('layer-clear').disabled=!search.value;
+ $('layer-matches').textContent=query?(matches?'找到 '+matches+' 个图层':'没有匹配的图层'):'';
+ function walk(n,depth){
+  for(const c of children(n)){
+   if(query&&!visible.has(c))continue;
+   const display=label(c), human=explicitLayerName(c);
+   const b=document.createElement('button');b.type='button';
+   b.textContent=display+(!human&&!c.id&&c.localName==='text'?' · '+c.textContent.trim().slice(0,22):'');
+   if(c.id)b.dataset.layerId=c.id;
+   if(c.id||human)b.title=human&&c.id?human+' · ID: '+c.id:display;
+   b.style.paddingInlineStart=(8+Math.min(depth,8)*11)+'px';
+   b.setAttribute('aria-current',String(c===selected));
+   b.classList.toggle('layout-chosen',globalThis.sketchLayoutHas?.(c)===true);
+   b.onclick=e=>{if(globalThis.sketchConnectorLayerPick?.(c,e))return;if(globalThis.sketchLayerToggle?.(c,e))return;select(c)};
+   const branch=(c.localName==='g'||c.localName==='text')&&children(c).some(ch=>!query||visible.has(ch));
+   if(branch){
+    const row=document.createElement('div'),toggle=document.createElement('button'),hidden=!query&&collapsed.has(c);
+    row.className='layer-row';toggle.type='button';toggle.className='twisty';toggle.textContent=hidden?'▸':'▾';toggle.disabled=!!query;
+    toggle.setAttribute('aria-expanded',String(!hidden));toggle.setAttribute('aria-label',(hidden?'展开 ':'折叠 ')+display);
+    toggle.onclick=()=>{if(hidden)collapsed.delete(c);else collapsed.add(c);layers()};
+    row.append(b,toggle);f.append(row);if(!hidden)walk(c,depth+1);
+   }else f.append(b);
+  }
+ }
+ walk(root,0);$('layers').replaceChildren(f);
+}
+$('layer-search').oninput=layers;
+$('layer-clear').onclick=()=>{$('layer-search').value='';layers();$('layer-search').focus()};
+
+
+function refresh(){layers();fields();buttons();globalThis.sketchBeginnerSync?.();globalThis.sketchLayoutSync?.()}
+function select(n){if(selected)selected.removeAttribute('data-sketch-select');selected=n;if(n)n.setAttribute('data-sketch-select','');globalThis.sketchLayoutSync?.('select');layers();fields();globalThis.sketchBeginnerSync?.()}
+function removeSelected(){
+ const n=selected;if(!n||!root.contains(n)||n===root)return false;
+ const ids=new Set([n,...n.querySelectorAll('[id]')].map(x=>x.id).filter(Boolean));
+ if(ids.size){
+  for(const el of root.querySelectorAll('*')){
+   if(el===n||n.contains(el))continue;
+   for(const a of el.attributes){
+    const ref=a.value.trim(), m=ref.match(/^url\(\s*["']?#([^"')\s]+)["']?\s*\)$/i);
+    if((a.localName==='href'&&ref.startsWith('#')&&ids.has(ref.slice(1)))||(m&&ids.has(m[1]))){
+     notify('其他图层正在引用这个元素，暂不能直接删除。');return false;
+    }
+   }
+  }
+ }
+ const before=current(), name=label(n);drag=null;globalThis.sketchConnectorRemove?.(n);select(null);n.remove();refresh();snap(before);notify('已删除'+name+'，可撤销。');return true;
+}
+function fields(){
+ const p=$('fields');p.replaceChildren();
+ $('selected').textContent=selected?label(selected):'请先选一个元素';
+ if(!selected){p.textContent='可在图层中选整组，也可在画布上直接点形状。';return}
+ const node=selected;
+ function field(title,value,apply,kind='text'){
+  const l=document.createElement('label'), i=document.createElement('input');i.type=kind;if(kind==='number'){i.min='0';i.step='any'}i.value=value||'';l.append(title,i);p.append(l);
+  i.onchange=()=>{const before=current();if(!apply(i.value.trim(),i.value)){i.value=value||'';notify('这个属性值不支持。');return}snap(before);layers();notify('已修改 '+title)};
+ }
+ const nameWrap=document.createElement('label'),nameInput=document.createElement('input');
+ nameInput.id='layer-name';nameInput.type='text';nameInput.maxLength=128;nameInput.autocomplete='off';nameInput.value=customLayerName(node);
+ nameInput.placeholder=label(node);nameInput.setAttribute('aria-describedby','layer-name-help');
+ const nameSave=document.createElement('button');nameSave.type='button';nameSave.id='layer-name-save';nameSave.textContent='保存名称';
+ const nameRow=document.createElement('div');nameRow.className='layer-name-row';nameRow.append(nameWrap,nameSave);
+ nameWrap.append('图层名称',nameInput);p.append(nameRow);
+ const nameHelp=document.createElement('small');nameHelp.id='layer-name-help';
+ nameHelp.textContent='只改列表里的名字，不改图中文字、连线或 SVG ID。清空可恢复默认。';p.append(nameHelp);
+ nameInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();commitName()}
+  else if(e.key==='Escape'){e.preventDefault();nameInput.value=customLayerName(node)}
+ });
+ nameSave.onclick=commitName;
+ function commitName(){
+  if(selected!==node||!root.contains(node))return;
+  const name=cleanLayerName(nameInput.value),before=current();nameInput.value=name;
+  if(name)node.setAttribute('data-sketch-label',name);else node.removeAttribute('data-sketch-label');
+  $('selected').textContent=label(node);nameInput.placeholder=label(node);
+  snap(before);layers();notify(name?'已命名：'+name:'已恢复默认图层名称。');
+ };
+
+
+ const simpleText=(node.localName==='text'||node.localName==='tspan')&&!node.children.length;
+ if(simpleText)field('文字',node.textContent,(_,v)=>{node.textContent=v;return true});
+ if(node.localName==='text'||node.localName==='tspan')field('字号',node.style.fontSize.replace(/px$/,'')||node.getAttribute('font-size')||'',v=>setAttr(node,'font-size',v,/^\d+(?:\.\d+)?$/),'number');
+ const paint=/^(?:none|transparent|currentColor|#[a-f\d]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%+-]+\))$/i;
+ field('填充颜色',node.style.fill||node.getAttribute('fill'),v=>setAttr(node,'fill',v,paint));
+ field('描边颜色',node.style.stroke||node.getAttribute('stroke'),v=>setAttr(node,'stroke',v,paint));
+ field('线宽',node.style.strokeWidth.replace(/px$/,'')||node.getAttribute('stroke-width')||'',v=>setAttr(node,'stroke-width',v,/^\d+(?:\.\d+)?$/),'number');
+ const del=document.createElement('button');del.type='button';del.textContent='删除选中对象';del.onclick=removeSelected;p.append(del);
+ const help=document.createElement('small');help.textContent='颜色可填 #125c47 或 none。清空属性可恢复继承。方向键移动，按住 Shift 加速。';p.append(help);
+}
+function setAttr(n,k,v,re){if(v&&!re.test(v))return false;n.style.removeProperty(k);if(!n.getAttribute('style'))n.removeAttribute('style');if(v)n.setAttribute(k,v);else n.removeAttribute(k);return true}
+function move(n,dx,dy,t){n.setAttribute('transform','translate('+Number(dx.toFixed(3))+' '+Number(dy.toFixed(3))+')'+(t?' '+t:''))}
+function local(n,x,y){return new DOMPoint(x,y).matrixTransform(n.parentElement.getScreenCTM().inverse())}
+$('stage').addEventListener('pointerdown',e=>{
+ if(e.button!==0||globalThis.sketchLayoutBeforePointer?.(e))return;
+ let n=e.target.closest('g,path,rect,circle,ellipse,line,polyline,polygon,text,tspan,use,image');
+ if(!n||!root.contains(n)){select(null);return}
+ if(selected?.localName==='g'&&selected.contains(n)&&!e.altKey)n=selected;
+ select(n);if(globalThis.sketchIsConnector?.(n))return;
+ try{drag={n,start:local(n,e.clientX,e.clientY),origin:[e.clientX,e.clientY],state:current(),tr:n.getAttribute('transform'),id:e.pointerId,moved:false};$('stage').setPointerCapture(e.pointerId);e.preventDefault()}catch{drag=null}
+});
+$('stage').addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const d=drag,p=local(d.n,e.clientX,e.clientY);if(!d.moved&&Math.hypot(e.clientX-d.origin[0],e.clientY-d.origin[1])<3)return;d.moved=true;move(d.n,p.x-d.start.x,p.y-d.start.y,d.tr);globalThis.sketchSyncConnectors?.();globalThis.sketchLayoutSync?.()});
+function end(e){if(!drag||drag.id!==e.pointerId)return;if(drag.moved){if(e.type==='pointercancel'){if(drag.tr)drag.n.setAttribute('transform',drag.tr);else drag.n.removeAttribute('transform');globalThis.sketchSyncConnectors?.();globalThis.sketchLayoutSync?.()}else{snap(drag.state);notify('已移动 '+label(drag.n))}}drag=null}
+$('stage').addEventListener('pointerup',end);$('stage').addEventListener('pointercancel',end);
+window.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]')||['INPUT','TEXTAREA'].includes(e.target.tagName))return;
+ const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&['z','y'].includes(k)){e.preventDefault();if(k==='y'||e.shiftKey)travel(future,past);else travel(past,future);return}
+ if(k==='escape'){select(null);return} if(k==='delete'&&selected){e.preventDefault();removeSelected();return}
+ const dirs={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]};
+ if(!selected||!dirs[k]||e.altKey||e.ctrlKey||e.metaKey||globalThis.sketchIsConnector?.(selected))return;e.preventDefault();const n=selected,before=current(),[x,y]=dirs[k],m=e.shiftKey?10:1;move(n,x*m,y*m,n.getAttribute('transform'));snap(before);globalThis.sketchLayoutSync?.();
+});
+globalThis.sketchHasUnsaved=()=>snapshotAtOpen!==null&&current()!==snapshotAtOpen;
+const discard=$('discard-dialog');
+discard.setAttribute('aria-labelledby','discard-heading');
+let pendingOpen=null;
+$('discard-confirm').onclick=()=>{const call=pendingOpen;pendingOpen=null;discard.close();call?.()};
+$('discard-cancel').onclick=()=>discard.close();
+discard.addEventListener('close',()=>{pendingOpen=null});
+async function read(f){
+ if(!f)return;
+ try{
+   if(f.size>svgLimit)throw Error('文件大于 4 MiB。');
+   const src=await f.text();
+   const doOpen=()=>{try{reviewImport(src,f.name,false)}catch(e){notify(e.message)}};
+   if(globalThis.sketchHasUnsaved()){pendingOpen=doOpen;if(!discard.open)discard.showModal()}
+   else doOpen();
+ }catch(e){notify(e.message)}
+}
+$('open').onclick=()=>$('file').click();$('file').onchange=e=>{read(e.target.files[0]);e.target.value=''};
+$('board').ondragover=e=>{e.preventDefault();$('board').classList.add('over')};
+$('board').ondragleave=e=>{if(!$('board').contains(e.relatedTarget))$('board').classList.remove('over')};
+$('board').ondrop=e=>{e.preventDefault();$('board').classList.remove('over');read(e.dataTransfer.files[0])};
+$('undo').onclick=()=>travel(past,future);$('redo').onclick=()=>travel(future,past);
+$('source').onclick=()=>{$('code').value=current();$('source-error').textContent='';$('dialog').showModal();$('code').focus()};$('cancel').onclick=()=>$('dialog').close();
+function reviewImport(src,name,record,done){
+ const out=cleaned(src);
+ const accept=()=>{install(src,name,record,out);done?.()};
+ if(out.stripped&&typeof globalThis.sketchFidelityConfirm==='function'){
+  globalThis.sketchFidelityConfirm(out.issues,out.stripped,{onProceed:accept,onCancel:()=>notify('已取消导入，当前画布未更改。')});
+ }else accept();
+}
+$('apply').onclick=()=>{try{reviewImport($('code').value,null,true,()=>$('dialog').close())}catch(e){$('source-error').textContent=e.message}};
+const stem=()=>base.replace(/\.svg$/i,'')||'画板';
+function save(blob,suffix,filename){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename||(stem()+'-edited.'+suffix);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);notify('已生成 '+suffix.toUpperCase()+' 下载。');
+}
+$('save').onclick=()=>save(new Blob([current()],{type:'image/svg+xml;charset=utf-8'}),'svg');
+install(xml.serializeToString($('demo').content.firstElementChild),'相变示例.svg');
+globalThis.sketchBatchGetState=()=>({root,nodes:(globalThis.sketchLayoutMembers?.()||[]).sort((a,b)=>a===b?0:(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)?-1:1),svg:current()});
+/* EXTENSION_MODULES */
+initBeginner();
+globalThis.sketchBeginnerSync=beginnerSync;
+</script></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

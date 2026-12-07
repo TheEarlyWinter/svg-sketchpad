@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="132" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid meet">
+  <title>透明底、非等比视口、嵌套画布</title>
+  <defs><radialGradient id="dot-gradient">
+    <stop offset="0" stop-color="#bff4df"/><stop offset="1" stop-color="#1a806c"/>
+  </radialGradient></defs>
+  <g id="偏移图层" transform="translate(10 10)">
+    <circle id="色点" cx="25" cy="27" r="13" fill="url(#dot-gradient)"/>
+    <svg id="嵌套视口" x="42" y="10" width="42" height="34" viewBox="0 0 42 34">
+      <path d="M4 28L19 4L37 28Z" fill="#cb7047" fill-opacity=".7"/>
+    </svg>
+  </g>
+</svg>

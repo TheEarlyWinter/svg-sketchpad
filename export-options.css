@@ -1,0 +1,10 @@
+#export-dialog{width:min(460px,94vw);max-height:90vh}
+#export-dialog h2{font-size:18px;letter-spacing:0;margin-bottom:4px}
+#export-dialog [hidden]{display:none!important}
+#export-dialog select{font:inherit;color:var(--ink);border:1px solid #cad9cf;border-radius:7px;background:#fff;width:100%;padding:7px 8px}
+#export-dialog p{overflow-wrap:anywhere}
+#export-summary{padding:9px 10px;border-radius:7px;background:#edf3ec;color:var(--ink)}
+#export-error{color:#942c23}
+#export-dialog .export-help{font-size:12px;color:var(--muted);margin:5px 0 10px}
+#export-dialog footer{flex-wrap:wrap}
+

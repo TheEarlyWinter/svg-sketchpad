@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="figure-title">
+  <title id="figure-title">中文科研示意图：光照前后两个状态</title>
+  <defs>
+    <linearGradient id="water-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0" stop-color="#bcf3e5"/><stop offset="1" stop-color="#329b8f"/>
+    </linearGradient>
+    <marker id="arrow-head" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#206e60"/>
+    </marker>
+  </defs>
+  <rect id="图纸" x="0" y="0" width="720" height="300" fill="#fbfcf7"/>
+  <g id="科研文字" font-family="Microsoft YaHei, sans-serif" fill="#133e32">
+    <text id="多行标题" x="31" y="42" font-size="25" font-weight="700">
+      <tspan id="标题首行" x="31" y="43">光响应材料</tspan><tspan id="标题次行" x="32" dy="25" font-size="14" font-weight="400">相态变化示意 · 非实验结果</tspan>
+    </text>
+    <g id="两个状态" transform="translate(37 99)">
+      <rect id="固态框" width="180" height="125" rx="13" fill="#dae6c6"/>
+      <g transform="translate(455 0)"><rect id="液态框" width="180" height="125" rx="13" fill="url(#water-gradient)"/></g>
+      <text id="固态标签" x="90" y="72" text-anchor="middle" font-size="22">固态</text>
+      <text id="液态标签" x="545" y="72" text-anchor="middle" font-size="22">液态</text>
+      <path id="光照方向" d="M207 64 H427" fill="none" stroke="#206e60" stroke-width="3" marker-end="url(#arrow-head)"/>
+      <text id="波长" x="316" y="48" text-anchor="middle" font-size="16">可见光照射</text>
+    </g>
+    <text id="图注" x="33" y="264" font-size="15"><tspan>比较指标：</tspan><tspan font-weight="700">相变</tspan><tspan>、恢复与可逆性。</tspan></text>
+  </g>
+</svg>

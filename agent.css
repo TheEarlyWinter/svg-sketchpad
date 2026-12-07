@@ -1,0 +1,26 @@
+#agent-dialog{width:min(630px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;padding:20px clamp(16px,3.5vw,28px);background:var(--paper,#fff)}
+#agent-dialog .ag-head,#agent-dialog .ag-row,#agent-dialog .ag-end{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#agent-dialog .ag-head,#agent-dialog .ag-end{justify-content:space-between}
+#agent-heading{margin:0;font-size:19px;letter-spacing:0}
+#agent-dialog .ag-intro,#agent-dialog .ag-end span,#agent-copy-note{color:var(--muted,#546b61);font-size:13px}
+#agent-dialog .ag-intro{margin:10px 0}
+#agent-target{padding:8px 11px;border:1px solid var(--line,#dce6df);background:#edf5ef;border-radius:8px;overflow-wrap:anywhere}
+#agent-dialog .ag-step{margin:15px 0}
+#agent-dialog label{display:block;margin:0 0 6px}
+#agent-dialog label b{color:var(--ink,#152d26)}
+#agent-dialog .ag-row{margin:6px 0}
+#agent-dialog details{margin:8px 0;color:var(--muted,#546b61)}
+#agent-dialog summary{width:fit-content;cursor:pointer}
+#agent-dialog textarea{display:block;height:6.5rem;min-height:4.5rem;margin-top:5px;font:13px/1.5 Consolas,"Microsoft YaHei",monospace}
+#agent-dialog #agent-brief{height:9rem}
+#agent-dialog .ag-error{margin:8px 0;color:#8c271d}
+#agent-dialog .ag-error:empty,#agent-dialog .ag-diff:empty{display:none}
+#agent-dialog .ag-diff{background:#eef5f0;padding:10px 13px;border-radius:8px;overflow-wrap:anywhere}
+#agent-dialog .ag-diff ul{margin:5px 0 0;padding-left:18px}
+#agent-dialog .ag-diff li+li{margin-top:6px}
+#agent-dialog .ag-diff li div{white-space:pre-wrap;font:13px/1.55 Consolas,"Microsoft YaHei",monospace}
+#agent-dialog .ag-end{margin:13px 0 0;padding-top:10px;border-top:1px solid var(--line,#dce6df)}
+@media(max-width:420px){#agent-dialog{padding:13px}#agent-dialog button{padding:6px 9px}#agent-dialog .ag-intro{font-size:12px}}
+#agent-dialog{max-height:94dvh}
+#agent-dialog .ag-step{margin:11px 0}
+#agent-dialog .ag-end{position:sticky;bottom:0;background:var(--paper,#fff);padding-bottom:4px}

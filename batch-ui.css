@@ -1,0 +1,82 @@
+/* A separate, offline batch dialog. Scoped so the single-object handoff is unchanged. */
+#agent-batch-dialog{
+  width:min(690px,calc(100vw - 26px));max-height:min(90vh,900px);max-height:min(92dvh,900px);
+  padding:0;overflow:hidden;background:var(--paper,#fcfdfb);color:var(--ink,#152d26);
+  box-shadow:0 18px 70px #103c2829
+}
+#agent-batch-dialog[open]{display:flex;flex-direction:column}
+#agent-batch-dialog .bt-head,#agent-batch-dialog .bt-foot{
+  flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 20px
+}
+#agent-batch-dialog .bt-head{border-bottom:1px solid var(--line,#dce6df)}
+#agent-batch-dialog .bt-kicker{font-size:11px;line-height:1.45;letter-spacing:.06em;color:var(--accent,#125c47)}
+#batch-heading{font-size:20px;line-height:1.35;font-weight:730;letter-spacing:0;margin:1px 0 0}
+#agent-batch-dialog .bt-body{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:12px;padding:0 20px 16px}
+#agent-batch-dialog .bt-intro{font-size:13px;color:var(--muted,#546b61);line-height:1.6;margin:12px 0}
+#agent-batch-dialog .bt-intro strong{font-weight:600;color:var(--ink,#152d26)}
+#agent-batch-dialog .bt-targets{border:1px solid #c9dfd0;border-radius:8px;background:#eff6f0}
+#agent-batch-dialog summary{cursor:pointer}
+#agent-batch-dialog summary:focus-visible,#agent-batch-dialog .bt-review-head h3:focus-visible{outline:2px solid #17775c;outline-offset:1px}
+#agent-batch-dialog .bt-targets summary{padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#batch-target-count{font-weight:660}
+#batch-target-teaser{margin-inline-start:8px;color:var(--muted,#546b61);font-size:12px}
+#batch-target-list{max-height:155px;overflow:auto;margin:0;padding:0 10px 7px;list-style:none}
+#batch-target-list li{display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(0,.85fr);gap:7px;align-items:baseline;border-top:1px solid #dbe9de;padding:5px 0;overflow-wrap:anywhere}
+#batch-target-list li small{font-size:11px;color:var(--muted,#546b61);text-align:right}
+#agent-batch-dialog .bt-id{display:inline-block;border:1px solid #cbdcd1;background:#f7faf7;color:#385748;border-radius:5px;padding:0 4px;font:11px/1.6 Consolas,monospace}
+#agent-batch-dialog .bt-warning,#batch-error{background:#fff5e5;border-left:3px solid #aa620c;padding:7px 10px;color:#72460d;line-height:1.4;font-size:13px;margin:8px 0;overflow-wrap:anywhere}
+#agent-batch-dialog .bt-step{margin:15px 0 0}
+#agent-batch-dialog .bt-step>label{display:flex;align-items:center;gap:7px;margin:0 0 6px;font-weight:650;color:var(--ink,#152d26)}
+#agent-batch-dialog .bt-step>label small{font-size:11px;color:var(--muted,#546b61);font-weight:400}
+#agent-batch-dialog .bt-num{font:650 11px/1.5 "Segoe UI",sans-serif;color:var(--accent,#125c47);border:1px solid #ccdcd0;border-radius:50%;min-width:18px;text-align:center}
+#agent-batch-dialog .bt-row,#agent-batch-dialog .bt-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#agent-batch-dialog .bt-row{margin:6px 0}
+#agent-batch-dialog .bt-row button,#agent-batch-dialog .bt-head button{padding:6px 10px}
+#agent-batch-dialog .bt-note,#agent-batch-dialog .bt-privacy,#agent-batch-dialog .bt-brief-details{font-size:12px;color:var(--muted,#546b61)}
+#agent-batch-dialog .bt-privacy{margin:3px 0 0}
+#agent-batch-dialog .bt-brief-details summary{width:fit-content}
+#agent-batch-dialog textarea{display:block;min-height:70px;height:82px;max-height:40vh;font:13px/1.45 Consolas,"Microsoft YaHei",monospace;tab-size:2}
+#agent-batch-dialog #batch-brief{height:135px;margin-top:6px}
+#batch-error{background:#fff1ec;color:#8b321e;border-color:#aa4938}
+#batch-error:empty,#batch-diff:empty{display:none}
+#batch-diff{margin-top:15px;border-top:1px solid var(--line,#dce6df);padding-top:11px}
+#agent-batch-dialog .bt-review-head,#agent-batch-dialog .bt-group h4{display:flex;align-items:center;gap:8px}
+#agent-batch-dialog .bt-review-head{justify-content:space-between;margin-bottom:8px}
+#agent-batch-dialog h3,#agent-batch-dialog h4{margin:0;letter-spacing:0;color:var(--ink,#152d26)}
+#agent-batch-dialog h3{font-size:16px}
+#agent-batch-dialog h4{font-size:13px;overflow-wrap:anywhere}
+#agent-batch-dialog .bt-group{border-radius:8px;border:1px solid #cedeD0;overflow:hidden;background:#fff}
+#agent-batch-dialog .bt-group+.bt-group{margin-top:8px}
+#agent-batch-dialog .bt-group h4{background:#edf5ef;padding:6px 9px;border-bottom:1px solid #d6e4d9}
+#agent-batch-dialog .bt-change{display:grid;grid-template-columns:17px minmax(0,1fr);gap:9px;margin:0;padding:8px 10px;align-items:start;color:var(--ink,#152d26);cursor:pointer}
+#agent-batch-dialog .bt-change+.bt-change{border-top:1px solid #e2eae4}
+#agent-batch-dialog .bt-change:hover{background:#f7faf7}
+#agent-batch-dialog .bt-change input[type=checkbox]{width:16px;height:16px;min-height:0;margin:2px 0 0;padding:0;accent-color:var(--accent,#125c47);cursor:pointer}
+#agent-batch-dialog .bt-detail{display:grid;grid-template-columns:3.8em minmax(0,1fr);gap:6px;align-items:baseline;min-width:0}
+#agent-batch-dialog .bt-field{font-size:12px;font-weight:650}
+#agent-batch-dialog .bt-values{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;min-width:0}
+#agent-batch-dialog .bt-val{min-width:0}
+#agent-batch-dialog .bt-side{display:block;font:11px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--muted,#546b61)}
+#agent-batch-dialog .bt-value-line{display:flex;align-items:baseline;gap:5px;font:13px/1.45 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#agent-batch-dialog .bt-value-line>span:last-child{min-width:0}
+#agent-batch-dialog .bt-swatch{display:inline-block;flex:0 0 12px;height:12px;align-self:flex-start;margin-top:3px;border:1px solid #6c8372;border-radius:3px}
+#agent-batch-dialog .bt-none{background:linear-gradient(135deg,transparent 45%,#a74834 46% 54%,transparent 55%) #fff}
+#agent-batch-dialog .bt-empty,#agent-batch-dialog .bt-arrow{color:var(--muted,#546b61)}
+#agent-batch-dialog .bt-arrow{padding-top:10px}
+#agent-batch-dialog .bt-off{background:#f5f7f4}
+#agent-batch-dialog .bt-off .bt-detail{opacity:.57}
+#agent-batch-dialog .bt-tiny{font-size:12px;padding:3px 7px}
+#agent-batch-dialog .bt-foot{border-top:1px solid var(--line,#dce6df);background:#f6faf6;font-size:13px;color:var(--muted,#546b61)}
+#batch-apply{white-space:nowrap;font-weight:650}
+@media(max-width:500px){
+  #agent-batch-dialog{width:calc(100vw - 14px);max-height:95dvh}
+  #agent-batch-dialog .bt-head,#agent-batch-dialog .bt-foot{padding:10px 12px}
+  #agent-batch-dialog .bt-body{padding:0 12px 13px}
+  #agent-batch-dialog .bt-detail{grid-template-columns:minmax(0,1fr);gap:3px}
+  #agent-batch-dialog .bt-foot{font-size:12px;gap:6px}
+}
+@media(max-height:480px){
+  #agent-batch-dialog{max-height:97dvh}
+  #agent-batch-dialog .bt-head,#agent-batch-dialog .bt-foot{padding-block:5px}
+  #agent-batch-dialog .bt-kicker{display:none}
+}

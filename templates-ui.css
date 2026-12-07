@@ -1,0 +1,83 @@
+/* Scoped to the chooser. None of this interface enters the editable SVG. */
+#templates-dialog {width:min(940px,calc(100vw - 24px));max-width:calc(100vw - 16px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:hidden;background:#fcfdfb;border:1px solid #c6d6cc;border-radius:16px;box-shadow:0 18px 65px #0a332c34}
+#templates-dialog[open] {display:flex;flex-direction:column}
+#templates-dialog [hidden] {display:none!important}
+#templates-dialog form {display:flex;flex-direction:column;min-width:0;min-height:0;width:100%;margin:0}
+#templates-dialog .tp-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 24px 20px;scroll-padding-block:10px}
+#templates-dialog .tp-heading h2 {margin:0;font-size:clamp(20px,3vw,25px);line-height:1.25;letter-spacing:0}
+#templates-intro {margin:6px 0 16px;color:var(--muted);line-height:1.55}
+#templates-dialog .tp-chooser {min-width:0;border:0;padding:0;margin:0 0 18px}
+#templates-dialog legend,#templates-dialog .tp-section-title h3 {padding:0;margin:0;font-size:14px;font-weight:700;letter-spacing:0;color:var(--ink)}
+#templates-dialog .tp-step {display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:6px;margin-right:3px;background:#e0eee4;color:#1c614a;font:700 11px/1 "Segoe UI",sans-serif;vertical-align:1px}
+#template-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px}
+#templates-dialog .tp-card {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:0;padding:10px 12px;min-width:0;border:1px solid #cad8cf;border-radius:9px;background:#fff;cursor:pointer;color:var(--ink)}
+#templates-dialog .tp-card:hover {background:#f3f8f2;border-color:#9ab5a3}
+#templates-dialog .tp-card.tp-selected {border-color:#297253;background:#f0f7ef;box-shadow:inset 0 0 0 1px #297253}
+#templates-dialog .tp-card:has(input:focus-visible) {outline:2px solid #145e49;outline-offset:2px}
+#templates-dialog .tp-card input,#templates-dialog #template-confirm {width:17px;height:17px;padding:0;margin:0;accent-color:var(--accent);cursor:pointer;flex:0 0 17px}
+#templates-dialog .tp-card-copy {display:grid;gap:2px;min-width:0}
+#templates-dialog .tp-card-copy strong {font-size:14px;overflow-wrap:anywhere}
+#templates-dialog .tp-card-copy small,#templates-dialog figcaption,#templates-dialog .tp-bottom footer small {color:var(--muted);font-size:12px;line-height:1.45}
+#templates-dialog .tp-icon {position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:none;width:44px;height:33px;border-radius:6px;background:#e3eee3;color:#518164}
+#templates-dialog .tp-icon i {display:block;background:currentColor;z-index:1}
+#templates-dialog .tp-icon-flow::before {content:"";position:absolute;width:28px;height:1px;background:currentColor}
+#templates-dialog .tp-icon-flow i {width:8px;height:9px;border-radius:2px}
+#templates-dialog .tp-icon-compare {gap:4px;background:#e5edf4;color:#5c7d97}
+#templates-dialog .tp-icon-compare i {width:11px;height:14px;border-radius:2px;border-top:3px solid #47677f;background:#a3b9c7}
+#templates-dialog .tp-icon-compare i:last-child {display:none}
+#templates-dialog .tp-work {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:20px;align-items:start}
+#templates-dialog .tp-work section {min-width:0}
+#templates-dialog .tp-section-title {display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 9px}
+#templates-dialog .tp-section-title h3:focus-visible {outline:2px solid #17775c;outline-offset:3px}
+#template-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px}
+#templates-dialog .tp-field {min-width:0}
+#templates-dialog .tp-field-wide {grid-column:1/-1}
+#templates-dialog .tp-field-caption {display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:3px}
+#templates-dialog .tp-field-caption label {display:block;min-width:0;margin:0;font-size:13px;font-weight:600;color:var(--ink)}
+#templates-dialog .tp-count {flex:none;color:var(--muted);font:11px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+#templates-dialog .tp-field input {min-width:0;width:100%;padding:7px 8px;background:#fff}
+#templates-dialog .tp-field input[aria-invalid=true] {border-color:#963d32}
+#templates-dialog #template-empty-help {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;margin-top:8px;color:var(--muted);font-size:12px}
+#templates-dialog #template-defaults,#templates-dialog .tp-jump {border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:4px 2px}
+#templates-dialog .tp-jump {display:none}
+#templates-dialog .tp-preview-panel {position:sticky;top:2px}
+#templates-dialog figure {margin:0}
+#templates-dialog .tp-preview-mat {display:grid;place-items:center;min-width:0;min-height:90px;padding:11px;background:#edf2ed;border:1px solid #d6e1d8;border-radius:10px}
+#template-preview {display:block;max-width:100%;width:100%;height:auto;max-height:46vh;object-fit:contain}
+#templates-dialog figcaption {margin-top:6px}
+#templates-dialog .tp-bottom {flex:none;border-top:1px solid var(--line);background:var(--paper);padding:10px 24px}
+#templates-dialog footer {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:0;padding:0;background:none;border:0}
+#templates-dialog .tp-actions {display:flex;align-items:center;gap:7px}
+#templates-dialog .tp-actions button {white-space:nowrap;min-height:36px}
+#templates-dialog #template-warning {margin:0 0 8px;padding:8px 10px;border:1px solid #dcc18d;border-radius:7px;background:#fff7e7;color:#5b431f}
+#templates-dialog #template-warning label {display:flex;align-items:flex-start;gap:8px;color:inherit;margin:0;cursor:pointer;font-size:13px}
+#templates-dialog #template-confirm {margin-top:2px}
+#templates-dialog #template-warning small {display:block;font-size:12px}
+#template-error {margin:0 0 6px;color:#8a332b;font-size:13px;overflow-wrap:anywhere}
+#template-error:empty {display:none}
+@media(max-width:720px){
+  #templates-dialog .tp-scroll {padding:16px}
+  #templates-dialog .tp-bottom {padding:9px 16px}
+  #templates-dialog .tp-work {grid-template-columns:1fr;gap:16px}
+  #templates-dialog .tp-preview-panel {position:static}
+  #templates-dialog .tp-jump {display:inline-block}
+  #templates-dialog .tp-icon {display:none}
+  #templates-dialog .tp-card {grid-template-columns:minmax(0,1fr) auto}
+  #template-preview {max-height:36vh}
+}
+@media(max-width:440px){
+  #templates-dialog {width:calc(100vw - 12px);max-width:calc(100vw - 12px);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);border-radius:11px}
+  #templates-dialog .tp-scroll {padding:12px}
+  #templates-dialog .tp-bottom {padding:8px 12px}
+  #template-options {gap:7px}
+  #templates-dialog .tp-card {gap:5px;padding:8px}
+  #templates-dialog .tp-card-copy small {font-size:11px}
+  #templates-dialog .tp-card-copy strong {font-size:13px}
+  #templates-dialog .tp-field-caption label {font-size:12px}
+  #templates-dialog footer {flex-wrap:wrap}
+  #templates-dialog .tp-bottom footer small {font-size:11px}
+  #templates-dialog .tp-actions {margin-left:auto}
+}
+@media(max-width:320px){#template-fields {grid-template-columns:1fr}#templates-dialog .tp-bottom footer small {display:none}}
+@media(max-height:400px){#templates-dialog .tp-bottom {padding-block:5px}#templates-dialog #template-warning {margin-bottom:4px;padding-block:4px}#templates-dialog #template-warning small {display:inline}}
+@media(forced-colors:active){#templates-dialog .tp-card.tp-selected {outline:1px solid Highlight;outline-offset:-2px}}

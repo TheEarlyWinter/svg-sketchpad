@@ -1,0 +1,19 @@
+.sketch-draw-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;font-size:13px;color:var(--ink)}
+.draw-tool-group{display:inline-flex;flex-wrap:wrap;gap:3px;padding:3px;border:1px solid #c7d8cd;border-radius:10px;background:#f9fcf8}
+.draw-tool-group .draw-tool,.sketch-draw-tools .draw-center{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:4px 9px;border:1px solid transparent;border-radius:6px;line-height:1.2}
+.draw-tool-group .draw-tool{background:transparent}
+.draw-tool-group .draw-tool:hover{background:#e3efe5}
+.draw-tool-group .draw-tool[aria-pressed=true]{background:#1f604b;color:#fff;border-color:#1f604b}
+.draw-tool svg{flex:none}
+.sketch-draw-tools .draw-center{border:1px dashed #779982;color:#245e47;background:#f5faf4}
+.sketch-draw-tools .draw-center[hidden]{display:none}
+.draw-hint{flex:1 1 100%;color:var(--muted);font-size:12px}
+#stage[data-draw-tool]:not([data-draw-tool=select]) > svg,#stage[data-draw-tool]:not([data-draw-tool=select]) > svg *{cursor:crosshair}
+#stage[data-draw-tool=text] > svg,#stage[data-draw-tool=text] > svg *{cursor:text}
+svg.sketch-draw-preview{position:fixed;inset:0;display:block;width:100%;height:100%;overflow:hidden;z-index:100;pointer-events:none}
+dialog.sketch-draw-modal{width:min(370px,92vw)}
+.sketch-draw-modal h2{font-size:17px;margin:0}
+.draw-error{color:#95382a}
+.draw-error:empty{display:none}
+@media(max-width:780px){.draw-tool-group .draw-tool,.sketch-draw-tools .draw-center{padding-inline:6px}.draw-tool-group{gap:1px}}
+@media(forced-colors:active){.draw-tool-group .draw-tool[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}}

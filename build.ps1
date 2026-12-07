@@ -1,0 +1,24 @@
+$ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
+$h = Get-Content -LiteralPath 'index.template.html' -Encoding utf8 -Raw
+$css = foreach($f in 'novice.css','agent.css','canvas-new.css','draw.css','layout.css','connectors.css','batch-ui.css','drafts.css','fidelity.css','templates-ui.css','export-options.css','personal-templates.css'){if(Test-Path -LiteralPath $f){Get-Content -LiteralPath $f -Encoding utf8 -Raw}}
+$js = foreach($f in 'novice.js','agent.js','canvas-new.js','draw.js','layout.js','connectors.js','batch-engine.js','batch-ui.js','drafts.js','fidelity.js','templates-art.js','templates-ui.js','export-options.js','personal-templates.js'){
+ if(!(Test-Path -LiteralPath $f)){throw "Missing $f"}
+ $source=Get-Content -LiteralPath $f -Encoding utf8 -Raw
+ if($source -match '</script'){throw "Unexpected script delimiter in $f"}
+ $source
+}
+$h = $h.Replace('/* EXTENSION_STYLES */',($css -join [Environment]::NewLine))
+$h = $h.Replace('/* EXTENSION_MODULES */',($js -join ([Environment]::NewLine+";"+[Environment]::NewLine)))
+Set-Content -LiteralPath 'index.html' -Value $h -Encoding utf8
+if($args -contains '-HtmlOnly'){return}
+go build -mod=readonly -ldflags="-H windowsgui" -o SVG-Sketchpad-v11.exe .
+if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+
+
+
+
+
+
+
+

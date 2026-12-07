@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="160" viewBox="0 0 440 160">
+  <title>兼容性检查用图：四种被忽略的设置</title>
+  <style id="主题样式">.themed { fill: #a26e44; }</style>
+  <rect id="色块" x="10" y="10" width="90" height="75" class="themed" fill="#eabf75">
+    <animate id="淡入动画" attributeName="opacity" values="0.4;1" dur="4s"/>
+  </rect>
+  <text id="图注" x="16" y="126" font-size="16" style="fill: #29594d; word-spacing: 4px;">一组 对照</text>
+  <image id="外链插图" x="220" y="16" width="80" height="60" href="https://example.invalid/fidelity-fixture.png"/>
+</svg>

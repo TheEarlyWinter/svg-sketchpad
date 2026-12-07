@@ -1,0 +1,8 @@
+*.exe
+*.exe~
+*.zip
+node_modules/
+test-results/
+playwright-report/
+.env
+.env.*

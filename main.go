@@ -1,0 +1,25 @@
+package main
+
+import (
+	"embed"
+	"log"
+
+	"github.com/egoist/mygo"
+)
+
+//go:embed index.html
+var frontend embed.FS
+
+func main() {
+	mygo.SetFrontend(frontend)
+	mygo.App.WhenReady(func() {
+		w := mygo.NewWindow(mygo.WindowOptions{
+			Title: "矢量小画板", URL: "/", Width: 1200, Height: 790,
+			MinWidth: 610, MinHeight: 530,
+		})
+		w.Page().OnWillDownload(func(e *mygo.DownloadEvent) {})
+	})
+	if err := mygo.App.Run(); err != nil {
+		log.Fatal(err)
+	}
+}
