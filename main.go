@@ -11,8 +11,8 @@ import (
 var frontend embed.FS
 
 func main() {
-	// Preserve the original Windows 1.2 WebView profile for local data migration.
-	mygo.App.SetName("SVG-Sketchpad-v12")
+	// Use a separate preview profile so testing does not modify released drafts.
+	mygo.App.SetName("SVG-Sketchpad-v15-Preview")
 	mygo.SetFrontend(frontend)
 	mygo.App.WhenReady(func() {
 		w := mygo.NewWindow(mygo.WindowOptions{

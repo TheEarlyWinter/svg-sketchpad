@@ -122,14 +122,14 @@ function figure(src,options={}){
     else box.lines.forEach((l,j)=>t.append(make('tspan',{x:cx,y:startY+23*j},l)));
     g.append(t);groups.push(g);
   });
-  r.append(...paths,...groups,...labels);if(r.querySelectorAll('*').length+1>3500)err('会超过 3500 个图元，请用单独画布。');
+  r.append(...paths,...groups,...labels);if(r.querySelectorAll('*').length+1>globalThis.sketchNodeLimit)err('会超过图元上限，请用单独画布。');
   if(paths.length){
     const host=document.createElement('div');Object.assign(host.style,{position:'fixed',left:'-20000px',top:'0',opacity:'0',pointerEvents:'none',width:ww+'px',height:hh+'px'});host.inert=true;host.setAttribute('aria-hidden','true');
     host.attachShadow({mode:'closed'}).append(r);document.body.append(host);
     try{if(!globalThis.sketchRouteOn)err('连接线模块不可用。');globalThis.sketchRouteOn(r);if(paths.some(p=>!p.getAttribute('d')))err('连接线端点无法测量。');}
     finally{r.remove();host.remove();}
   }
-  const after=xmlOut(r);if(after.length>svgLimit||new Blob([after]).size>svgLimit)err('会超过 4 MiB，请用单独画布。');
+  const after=xmlOut(r);if(after.length>svgLimit||new Blob([after]).size>svgLimit)err('会超过文件大小上限，请用单独画布。');
   if(layout.cycles.length)notes.push('含 '+layout.cycles.length+' 个循环区域；反馈连接用弧线表示。');
   return {ok:true,before,after,nodes:graph.nodes.length,edges:graph.edges.length,notes,mode};
 }

@@ -1,3 +1,4 @@
+const {openDetails}=require('./test-ui.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright-core');
 (async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true});
@@ -38,7 +39,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
     await L('sgeo-leader').click();await drag([162,220],[335,198]);await L('sgeo-label-cancel').click();assert.equal(await content(),afterLeader);
     await L('sgeo-polygon').click();await point([200,200]);await p.keyboard.press('Escape');assert.equal(await content(),afterLeader);
     assert.equal(await p.locator('svg.sgeo-preview').count(),0);
-    await L('draw-orthogonal').click();await layer('A').click();await layer('B').click();
+    await openDetails(p,'#c15-connect');await L('draw-orthogonal').click();await layer('A').click();await layer('B').click();
     const lines=stage.locator(':scope > path[data-sketch-connector="1"]'),ortho=lines.first();
     assert.equal(await lines.count(),1);assert.equal(await ortho.getAttribute('data-sketch-route'),'orthogonal');
     const dNums=d=>d.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/gi).map(Number);

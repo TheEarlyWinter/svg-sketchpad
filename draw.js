@@ -153,7 +153,7 @@
     geometry(n,key,a,b,box,centered); return n;
   }
   function commit(n,key) {
-    if (root.getElementsByTagName('*').length+1 >= 3500) throw Error('画布已达到 3500 个元素，无法再添加。');
+    if (root.getElementsByTagName('*').length+1 >= globalThis.sketchNodeLimit) throw Error('画布已达到元素上限，无法再添加。');
     let serial=1;
     while (document.getElementById(names[key]+serial)) serial++;
     n.id=names[key]+serial;

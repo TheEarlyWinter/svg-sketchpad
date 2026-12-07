@@ -1,4 +1,4 @@
-const {clickLauncher} = require('./test-ui.cjs');
+const {clickLauncher,openDetails} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
 const dir=process.argv[2], remote=process.env.SKETCH_CDP;
@@ -16,7 +16,7 @@ const dir=process.argv[2], remote=process.env.SKETCH_CDP;
   for(const [i,k] of ['预处理','照光','表征'].entries())await layoutLayer(k).click(i?{modifiers:['Shift']}:{});
   assert.match(await loc('layout-count').textContent(),/3/);
   const screen=await stage.boundingBox();
-  await loc('layout-frame').click();
+  await openDetails(page,'#c15-layout');await loc('layout-frame').click();
   await page.mouse.move(screen.x+screen.width*.04,screen.y+screen.height*.24);await page.mouse.down();
   await page.mouse.move(screen.x+screen.width*.95,screen.y+screen.height*.67,{steps:5});await page.mouse.up();
   assert.match(await loc('layout-count').textContent(),/3/);
@@ -31,7 +31,7 @@ const dir=process.argv[2], remote=process.env.SKETCH_CDP;
   await button('重做').click();[a,b,c]=await boxes();
   assert.ok(Math.abs((b.x-a.x-a.width)-(c.x-b.x-b.width))<.8);
   const connected=stage.locator('path[data-sketch-connector="1"]');
-  async function connect(from,to){await loc('draw-connect').click();await layoutLayer(from).click();await layoutLayer(to).click()}
+  async function connect(from,to){await openDetails(page,'#c15-connect');await loc('draw-connect').click();await layoutLayer(from).click();await layoutLayer(to).click()}
   await connect('预处理','照光');await connect('照光','表征');
   assert.equal(await connected.count(),2);
   const paths=()=>connected.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('d')));

@@ -1,3 +1,4 @@
+const {openDetails}=require('./test-ui.cjs');
 const {clickLauncher} = require('./test-ui.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright-core');
 (async()=>{
@@ -34,7 +35,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     await clickLauncher(p, 'art-launcher');await p.locator('#art-built').getByRole('button',{name:'显微镜'}).click();await L('art-insert').click();assert.equal(await fragments.count(),2);assert.equal(await stage.locator('g[data-sketch-label="显微镜"]').count(),1);
     await layer('A').click();await L('art-palette-kind').selectOption('muted');await p.locator('#art-swatches button').first().click();assert.equal(await stage.locator('#A').getAttribute('fill'),'#496a81');
     await L('art-paint').selectOption('stroke');await L('art-color').fill('#aabbcc');await L('art-color').dispatchEvent('change');assert.equal(await stage.locator('#A').getAttribute('stroke'),'#aabbcc');
-    await L('draw-connect').click();await layer('A').click();await layer('B').click();
+    await openDetails(p,'#c15-connect');await L('draw-connect').click();await layer('A').click();await layer('B').click();
     const pathN=stage.locator('path[data-sketch-connector="1"]'),labelN=stage.locator('text[data-sketch-link-label]');assert.equal(await pathN.count(),1);
     const old=await pathN.getAttribute('d');assert.match(old,/Z$/);
     await L('cnx-route').selectOption('orthogonal');await L('cnx-head').selectOption('both');await L('cnx-pattern').selectOption('dash');await L('cnx-label').fill('照光 80 °C');await L('cnx-apply').click();

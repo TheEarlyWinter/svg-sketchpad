@@ -1,3 +1,4 @@
+const {openDetails}=require('./test-ui.cjs');
 const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
@@ -13,8 +14,8 @@ const dir=process.argv[2], remote=process.env.SKETCH_CDP;
   const layer=k=>page.locator('#layers').getByRole('button',{name:k,exact:true}),node=k=>stage.locator('#'+k);
   const src='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520"><text id="总标题" x="72" y="80" font-family="sans-serif" font-size="34" font-weight="700" fill="#164637">实验步骤流程图</text><rect id="预处理" x="80" y="180" width="150" height="90" rx="14" fill="#c7eadf"/><rect id="照光" x="365" y="180" width="150" height="90" rx="14" fill="#efe5c5"/><rect id="表征" x="655" y="180" width="150" height="90" rx="14" fill="#e0d9f4"/><text id="标题甲" x="155" y="235" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#164637">预处理</text><text id="标题乙" x="440" y="235" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#514622">照光</text><text id="标题丙" x="730" y="235" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#47366d">表征</text><circle id="图例" cx="88" cy="390" r="13" fill="#a25535"/></svg>';
   await clickLauncher(page, 'source');await l('code').fill(src);await l('apply').click();
-  await l('draw-connect').click();await layer('预处理').click();await layer('照光').click();
-  await l('draw-connect').click();await layer('照光').click();await layer('表征').click();
+  await openDetails(page,'#c15-connect');await l('draw-connect').click();await layer('预处理').click();await layer('照光').click();
+  await openDetails(page,'#c15-connect');await l('draw-connect').click();await layer('照光').click();await layer('表征').click();
   const arrow=()=>stage.locator('path[data-sketch-connector="1"]').evaluateAll(n=>n.map(x=>{const c=x.cloneNode(true);c.removeAttribute('data-sketch-select');return c.outerHTML}));
   const beforeArrows=await arrow();assert.equal(beforeArrows.length,2);
   const beforeOther=await node('图例').evaluate(n=>n.outerHTML);

@@ -155,7 +155,7 @@
     let serial=1,base=TYPES[k][0];while(exists.has(base+serial)||document.getElementById(base+serial))serial++;
     n.id=base+serial;n.setAttribute(kindKey,k);if(n.localName==='g')n.setAttribute('data-sketch-editor-group','1');
     const before=current();
-    if(root.querySelectorAll('*').length+n.querySelectorAll('*').length+2>3500||before.length+xml.serializeToString(n).length+8>svgLimit)throw Error('添加后会超过 SVG 大小或元素上限。');
+    if(root.querySelectorAll('*').length+n.querySelectorAll('*').length+2>globalThis.sketchNodeLimit||before.length+xml.serializeToString(n).length+8>svgLimit)throw Error('添加后会超过 SVG 大小或元素上限。');
     root.append(n);snap(before);reset();select(n);notify('已添加'+TYPES[k][0]+'，可继续编辑或撤销。');
   }
   function askLeader(ps,box){request={doc:home,ps,box};el('label-input').value='';el('label-error').textContent='';dlg.showModal();el('label-input').focus();}

@@ -300,7 +300,7 @@
       for(const [n,k] of addKeys)n.setAttribute(keyAttr,k);
       root.append(node);sync();
       if(p.some(v=>!v.getAttribute('d'))||(many&&!node.querySelector(stemSelector)?.getAttribute('d')))throw Error('无法为当前端点生成直角路径。请调整图形位置。');
-      if(root.getElementsByTagName('*').length+1>3500||current().length>svgLimit)throw Error('添加后会超过 SVG 大小或元素上限。');
+      if(root.getElementsByTagName('*').length+1>globalThis.sketchNodeLimit||current().length>svgLimit)throw Error('添加后会超过 SVG 大小或元素上限。');
       snap(before);
     }catch(e){node.remove();made.reverse().forEach(v=>v.remove());for(const [n] of addKeys)n.removeAttribute(keyAttr);sync();throw e;}
     reset();select(node);
@@ -426,7 +426,7 @@
         if(!prev){path.after(t);made.push(t);}if(t.textContent!==caption)t.textContent=caption;
       }else prev?.remove();
       sync();
-      if(root.getElementsByTagName('*').length+1>3500||current().length>svgLimit)throw Error('当前画布已达到文件或元素上限。');
+      if(root.getElementsByTagName('*').length+1>globalThis.sketchNodeLimit||current().length>svgLimit)throw Error('当前画布已达到文件或元素上限。');
       snap(before);select(path);inspectorUI();return true;
     }catch(e){
       made.reverse().forEach(n=>n.remove());

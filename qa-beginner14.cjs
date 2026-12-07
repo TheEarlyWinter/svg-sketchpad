@@ -1,3 +1,4 @@
+const {openDetails}=require('./test-ui.cjs');
 /* V1.4 user-path acceptance: default compact menu/newbie starts, stage gestures,
    grouped selection, attached labels and internal-only context actions in Edge. */
 'use strict';
@@ -47,12 +48,12 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path
   await node('native-item').click();await waitId('native');
   await node('native-item').dblclick();await waitId('native-item');a.match(await id('b14-crumb').textContent(),/native/);
   await p.keyboard.press('Escape');await waitId('native');a.equal(await id('b14-exit').isVisible(),false);
-  await id('b14-group-mode').click();await node('old-item').click();await waitId('old');
+  await openDetails(p,'#c15-group');await id('b14-group-mode').click();await node('old-item').click();await waitId('old');
   await node('old-item').dblclick();await waitId('old-inner');
   await node('old-item').dblclick();await waitId('old-item');a.match(await id('b14-crumb').textContent(),/old-inner/);
   await id('b14-exit').click();await waitId('old-inner');await p.keyboard.press('Escape');await waitId('old');
   await p.keyboard.down('Alt');await node('old-item').click();await p.keyboard.up('Alt');await waitId('old-item');
-  await id('b14-group-mode').click();await eq(original);
+  await openDetails(p,'#c15-group');await id('b14-group-mode').click();await eq(original);
   // Real pointer double click on a rotated frame: cancelling leaves bytes exact.
   await node('frame').dblclick();await id('b14-label-dialog').waitFor();await id('b14-label-value').fill('never committed');await id('b14-label-cancel').click();await eq(original);
   await node('frame').dblclick();await id('b14-label-value').fill('Control\n<sample> & A');await id('b14-label-save').click();

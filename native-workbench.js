@@ -175,7 +175,7 @@
        frag.append(b);
      }
      q('folder-items').append(frag);
-   }else if(folder)q('folder-items').textContent='还没有 4 MiB 以内的 SVG 文件。可以存一份图稿副本。';
+   }else if(folder)q('folder-items').textContent='还没有 16 MiB 以内的 SVG 文件。可以存一份图稿副本。';
    enabled();
  }
  async function refreshFolders(){

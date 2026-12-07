@@ -169,3 +169,38 @@ func TestWorkbenchRestrictedLocalQueue(t *testing.T) {
 		t.Fatal("restart credential or queue reused")
 	}
 }
+
+func TestWorkbenchLargeLocalFileBudget(t *testing.T) {
+	dir := t.TempDir()
+	h, _, err := wbRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer h.Close()
+	const name = "long-figure.svg"
+	data := append([]byte("<svg xmlns=\"http://www.w3.org/2000/svg\"><!--"), bytes.Repeat([]byte("x"), wbLimit)...)
+	data = append(data, []byte("--><rect width=\"8\" height=\"8\"/></svg>")...)
+	if err := wbCheckXML(data, true); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := wbWrite(h, name, wbStamp{}, data, func() error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if _, got, err := wbRead(h, name); err != nil || !bytes.Equal(got, data) {
+		t.Fatal("large local file changed or was refused", err)
+	}
+	f, err := os.Create(filepath.Join(dir, "oversize.svg"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Truncate(wbFileLimit + 1); err != nil {
+		_ = f.Close()
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := wbRead(h, "oversize.svg"); err == nil {
+		t.Fatal("oversized file should be refused")
+	}
+}

@@ -70,7 +70,7 @@ function status(c){return new Promise((yes,no)=>{let out='';c.stdout?.on('data',
 const eq=(name,value)=>a.equal(fs.readFileSync(name,'utf8'),value);
 (async()=>{
  if(process.platform!=='win32'){console.log('SKIP: Windows native picker regression');return;}
- const exe=path.resolve(process.argv[2]||'SVG-Sketchpad-v14.exe');
+ const exe=path.resolve(process.argv[2]||'SVG-Sketchpad-v15-Preview.exe');
  const helper=path.resolve(process.argv[3]||path.join(__dirname,'svg-inbox.cjs'));
  const agentOnly=process.argv.includes('--receiver-only');
  const t=fs.mkdtempSync(path.join(os.tmpdir(),'svg-native14-'));

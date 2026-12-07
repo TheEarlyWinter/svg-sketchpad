@@ -488,11 +488,24 @@ function applyEdit(){
  }
  const newLen=before.length+xml.serializeToString(clone).length-xml.serializeToString(n).length;
  const newCount=root.querySelectorAll('*').length+clone.querySelectorAll('*').length-n.querySelectorAll('*').length+1;
- if(newLen>svgLimit||newCount>3500){note.textContent='这样排版会超过可保存的图层或字节上限，请减少片段。';return;}
+ if(newLen>svgLimit||newCount>globalThis.sketchNodeLimit){note.textContent='这样排版会超过可保存的图层或字节上限，请减少片段。';return;}
  if(j.kind==='rich')renderRich(n,j.buf,j.mode);
  else writeFixed(fixed.map(p=>[p.src,p]),j);
  dialog.close();select(n);snap(before);refresh();say('已应用科学文字排版，可一步撤销。');
 }
-globalThis.sketchAppearanceText=Object.freeze({edit,create,isManaged,reposition,plain:richValue,realign:wholeAlign});
+// Apply one parsed shorthand edit to the open rich-text draft, not to the SVG.
+// The existing Apply/Cancel, preview, preservation and one-step history remain authoritative.
+function applyShorthand(model,start,end){
+ const buf=active();if(!job||!buf||!dialog.open||start<0||end>buf.value.length||start>end||model.source.length!==model.text.length)return false;
+ remember();const prev=buf.value,marks=buf.marks.slice(),next=prev.slice(0,start)+model.text+prev.slice(end);
+ adjustRows(buf,start,prev,model.text,end-start);
+ buf.value=next;buf.marks=marks.slice(0,start).concat(model.source.map((ix,j)=>model.text[j]==='\n'?0:marks[start+ix]||0),marks.slice(end));
+ const from=job.kind==='fixed'?job.parts[job.index].src.parentElement:job.n;
+ for(const span of model.spans)mapStyle(buf,span.kind,start+span.start,start+span.end,from);
+ if(job.kind==='rich')buf.reflow=next.split('\n').length!==buf.originRows.length;
+ area.value=next;focus(start,start+model.text.length);note.textContent='公式已转换；点“应用排版”才写入画布。';schedulePreview();return true;
+}
+
+globalThis.sketchAppearanceText=Object.freeze({applyShorthand,edit,create,isManaged,reposition,plain:richValue,realign:wholeAlign});
 if(selected)fields();
 })();

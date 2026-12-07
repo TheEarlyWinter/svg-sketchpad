@@ -1,0 +1,16 @@
+/* One compact palette for all editable objects, including basic and scientific presets. */
+#beginnerTools>fieldset,.ap14-paints,.ap14-palette-wrap{display:none}
+#art-palette.p15-paint{padding:6px 7px;margin:6px 0;border:1px solid var(--line);border-radius:8px;min-width:0}
+.p15-paint legend{font-size:12px}.p15-paint .p15-paint-rows{display:grid;grid-template-columns:auto minmax(60px,1fr) 36px;gap:4px;align-items:end}
+#art-palette.p15-paint .p15-paint-rows label{display:block;min-width:0;font-size:10px;line-height:1.35;color:var(--muted);margin:0}
+.p15-paint select,.p15-paint #art-color{display:block;font-size:11px;width:100%;max-width:100%;box-sizing:border-box;height:25px;padding:2px 0}
+.p15-paint #art-swatches{gap:3px;flex-wrap:wrap;margin:5px 0 3px}.p15-paint #art-swatches button{height:20px;width:20px;border-radius:4px}
+.p15-paint-tools{display:flex;flex-wrap:wrap;gap:3px}.p15-paint-tools button{font-size:11px;padding:3px 5px;border-radius:5px}
+.p15-paint-tools [aria-pressed=true]{background:#cbe8da;border-color:#34775a}.p15-paint #art-color-help{font-size:10px;margin-top:3px;overflow-wrap:anywhere}
+#stage.p15-armed,#stage.p15-armed svg,#stage.p15-armed svg *{cursor:crosshair!important}
+#p15-grad-dialog{width:min(570px,94vw);max-height:88vh;overflow:auto}#p15-grad-dialog label{margin:4px 0;font-size:12px}
+#p15-grad-dialog h2{font-size:18px}#p15-grad-dialog .p15-sub{font-size:13px;color:var(--muted)}
+#p15-grad-dialog .p15-ramp{height:25px;background-color:white;background-image:var(--ramp),repeating-conic-gradient(#e5e5e5 0% 25%,white 0% 50%);background-size:100% 100%,12px 12px;border:1px solid #a6b1a8;border-radius:5px}
+#p15-grad-dialog>small{color:var(--muted)}.p15-stop{display:grid;grid-template-columns:minmax(36px,1fr) minmax(36px,1fr) minmax(36px,1fr) auto;gap:6px;align-items:end}
+.p15-stop label input{height:30px;width:100%;min-width:0!important}.p15-stop button,.p15-axes summary{font-size:12px}.p15-stop button{margin-bottom:4px;padding:5px}
+#p15-stop-add{margin:6px 0}.p15-axes summary{cursor:pointer}.p15-coords{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}.p15-error{color:#913c22;min-height:1.25em;font-size:12px}

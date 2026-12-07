@@ -102,7 +102,7 @@
      make(g2,'rect',{x:ix,y:iy,width:iw,height:ih,fill:'none',stroke:'#b7485b','stroke-width':fw});
    }
    const before=current(),nodeXml=xml.serializeToString(g);
-   if(new Blob([before,nodeXml]).size>svgLimit||root.querySelectorAll('*').length+g.querySelectorAll('*').length+2>3500)throw Error('加入照片后超出画布容量；请缩小原图或新建单独的画布。');
+   if(new Blob([before,nodeXml]).size>svgLimit||root.querySelectorAll('*').length+g.querySelectorAll('*').length+2>globalThis.sketchNodeLimit)throw Error('加入照片后超出画布容量；请缩小原图或新建单独的画布。');
    root.append(g);snap(before);refresh();dlg.close();notify('已追加实验照片'+(sc?'、标尺':'')+(inset?'和局部放大':'')+'。可一次撤销。');
  }
  photo.onclick=()=>{reset();dlg.showModal();el('file').focus()};

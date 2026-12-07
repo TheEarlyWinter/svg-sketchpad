@@ -170,7 +170,7 @@ lf.addEventListener('submit',e=>{
   const parent=n.parentNode,after=n.nextSibling,old=current(),g=svg('g'),text=svg('text');
   try{
     const b=frameCenter(n),x=fmt(b.x),y=fmt(b.y),fs=Number(fmt(constrain(b.h*.37,9,22)));
-    if(root.querySelectorAll('*').length+3+content.split('\n').length>3500||old.length+content.length*8+1000>svgLimit)throw Error('图稿快达到可保存上限，请先精简画布。');
+    if(root.querySelectorAll('*').length+3+content.split('\n').length>globalThis.sketchNodeLimit||old.length+content.length*8+1000>svgLimit)throw Error('图稿快达到可保存上限，请先精简画布。');
     attr(g,groupMark,'1');attr(g,nativeGroup,'1');attr(g,'data-sketch-label-default','带标签图形');
     attr(text,textMark,'1');attr(text,'text-anchor','middle');attr(text,'dominant-baseline','central');attr(text,'font-family','sans-serif');
     attr(text,'font-size',fs);attr(text,'fill',contrast(n));attr(text,'stroke','none');attr(text,'x',x);attr(text,'y',y);

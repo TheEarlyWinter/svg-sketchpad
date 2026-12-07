@@ -1,0 +1,20 @@
+/* Two default canvas rows; secondary tools open above the drawing. */
+#board>.c15-toolbar{margin:7px 11px 3px;min-width:0;display:grid;gap:4px}
+.c15-main,.c15-extra{display:flex;gap:6px;align-items:center;min-width:0}
+.c15-main{overflow-x:auto;scrollbar-width:thin;overscroll-behavior-inline:contain}
+.c15-main :is(#draw-tools,#viewport-tools){display:flex;flex:none;flex-wrap:nowrap;gap:4px;margin:0}
+.c15-main .draw-tool-group{flex-wrap:nowrap;padding:2px}
+.c15-main .draw-tool-group .draw-tool,.c15-main #draw-tools .draw-center{min-height:27px;padding:3px 5px;white-space:nowrap}
+.c15-main .draw-hint{display:none}
+.c15-main #viewport-tools button{white-space:nowrap}
+.c15-extra{position:relative;min-height:27px;flex-wrap:wrap}
+.c15-filename{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:1;min-width:1ch;text-align:right}
+.c15-menu{position:relative;flex:none}
+.c15-menu>summary,#sgeo-tools.c15-menu>summary{cursor:pointer;border:1px solid #c7d8cd;border-radius:7px;padding:3px 7px;margin:0;color:#285445;background:#f8fbf7;font-size:12px;white-space:nowrap}
+.c15-menu[open]>summary{background:#deeee2}
+.c15-menu[open]>:not(summary){position:relative}
+.c15-menu[open]{z-index:15}
+.c15-menu[open]:not(#sgeo-tools)>:not(summary){position:absolute;left:0;top:calc(100% + 3px);width:max-content;max-width:min(500px,78vw);margin:0;padding:7px;border:1px solid #b5cdbd;border-radius:8px;background:#fff;box-shadow:0 6px 18px #164d3530}
+#sgeo-tools.c15-menu[open]{padding:0}
+#sgeo-tools.c15-menu[open]>.c15-science-popup{position:absolute;left:0;top:calc(100% + 3px);width:max-content;max-width:min(500px,78vw);padding:7px;border:1px solid #b5cdbd;border-radius:8px;background:#fff;box-shadow:0 6px 18px #164d3530}
+@media(max-width:700px){.c15-extra .c15-menu:nth-child(n+3)>:not(summary){left:auto;right:0}.c15-main{min-height:33px}}

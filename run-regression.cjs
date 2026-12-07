@@ -19,13 +19,14 @@ const tests = [
   'qa-beginner14.cjs','qa-export13.cjs','qa-fidelity.cjs','qa-flow-text.cjs','qa-matplotlib.cjs',
   'qa-objects.cjs','qa-photo-templates14.cjs','qa-science-art.cjs','qa-science-batch.cjs',
   'qa-storage-idb.cjs','qa-text-tools.cjs','qa-v13-camera-export.cjs',
-  'qa-v14-science-geometry.cjs','qa-viewport.cjs'
+  'qa-v14-science-geometry.cjs','qa-viewport.cjs',
+  'qa-compact15.cjs','qa-large15.cjs','qa-paint15.cjs','qa-precision15.cjs','qa-panel15.cjs'
 ];
 const env = {...process.env};
 delete env.SKETCH_CDP;
 delete env.SKETCH_QA_FROM_SOURCE;
 const results = [];
-const exe = path.join(root,'SVG-Sketchpad-v14.exe');
+const exe = path.join(root,'SVG-Sketchpad-v15-Preview.exe');
 let dir;
 const command = (name,args=[]) => [process.execPath,[path.join(root,name),...args]];
 function processResult(bin,args,settings,timeout=120000) {

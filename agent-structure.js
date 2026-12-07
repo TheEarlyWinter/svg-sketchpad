@@ -3,7 +3,7 @@
 ;(() => {
   'use strict';
   const NSURI='http://www.w3.org/2000/svg', SCHEMA='svg-sketch/structure-v1';
-  const MAX_BYTES=128*1024, MAX_OPS=120, MAX_EL=3500;
+  const MAX_BYTES=128*1024, MAX_OPS=120, MAX_EL=globalThis.sketchNodeLimit||3500;
   const geom={
     rect:['x','y','width','height','rx','ry'],circle:['cx','cy','r'],ellipse:['cx','cy','rx','ry'],
     line:['x1','y1','x2','y2'],text:['x','y','font-size'],image:['x','y','width','height'],
@@ -45,7 +45,7 @@
       for(const n of copy.querySelectorAll('[data-sketch-select]'))n.removeAttribute('data-sketch-select');
       return copy;
     }
-    if(typeof source!=='string'||source.length>svgLimit||bytes(source)>svgLimit)no('需要 4 MiB 以内的 SVG 字符串。');
+    if(typeof source!=='string'||source.length>svgLimit||bytes(source)>svgLimit)no('需要符合画布大小限制的 SVG 字符串。');
     const pp=cleaned(source);
     if(pp.stripped)no('原始 SVG 有会被过滤的内容；请先在画板查看导入诊断并导出一份干净副本。');
     return pp.r;
@@ -255,13 +255,13 @@
         for(const t of labels){entry('remove',idx.reverse.get(t)||t.id,'随连接线移除对应标签');t.remove();}
         entry('remove',o.id,'移除 '+n.localName+(nodes.length>1?'（含 '+(nodes.length-1)+' 个子项）':''));n.remove();
       }
-      if(r.querySelectorAll('*').length+1>MAX_EL)no('超出 3500 个元素上限。');
+      if(r.querySelectorAll('*').length+1>MAX_EL)no('超出画布元素上限。');
     }catch(e){no('第 '+(position+1)+' 项：'+e.message);}
     if(!diff.length)no('没有实际改动。');
     for(const n of routeResult(r,fresh,captionGroups))entry(boundCaption(n)?'caption':'route',idx.reverse.get(n)||n.id,boundCaption(n)?'随外框更新标题位置':isLink(n)?'端点变化后同步连接线路径':'随连接线更新标签坐标');
     const after=serial(r);
     if(before===after)no('没有实际改动。');
-    if(after.length>svgLimit||bytes(after)>svgLimit)no('结果超过 4 MiB。');
+    if(after.length>svgLimit||bytes(after)>svgLimit)no('结果超过画布文件大小上限。');
     return {ok:true,before,after,diff};
   }
   const safe=(fn)=>{try{return fn();}catch(e){return {ok:false,error:String(e.message||e)};}};

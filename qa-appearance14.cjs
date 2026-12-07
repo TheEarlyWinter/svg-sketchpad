@@ -41,8 +41,9 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path
  }
  await load(test);
  await layer('plate').click();
- a.equal(await L('ap14-fill').inputValue(),'#acbde0');a.equal(await L('ap14-stroke').inputValue(),'#212d44');
- await setValue('ap14-fill','#5470a1');await setValue('ap14-stroke','#f05010');
+ await L('art-paint').selectOption('fill');a.equal(await L('art-color').inputValue(),'#acbde0');await setValue('art-color','#5470a1');
+ await L('art-paint').selectOption('stroke');a.equal(await L('art-color').inputValue(),'#212d44');await setValue('art-color','#f05010');
+ await L('art-paint').selectOption('fill');
  a.equal(await N('plate').getAttribute('fill'),'#5470a1');a.equal(await N('plate').getAttribute('stroke'),'#f05010');
  await palette().selectOption('muted');await p.locator('#art-swatches button').first().click();a.equal(await N('plate').getAttribute('fill'),'#496a81');
  await setValue('ap14-rx',18);await setValue('ap14-opacity',48);

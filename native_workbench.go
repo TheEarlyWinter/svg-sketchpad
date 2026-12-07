@@ -23,7 +23,8 @@ import (
 	"github.com/egoist/mygo/transfer"
 )
 
-const wbLimit = 4 << 20
+const wbLimit = 4 << 20      // inbound Agent HTTP body budget
+const wbFileLimit = 16 << 20 // local file-picker budget
 const wbNS = "http://www.w3.org/2000/svg"
 
 var wbSVGFilter = []mygo.FileFilter{{Name: "SVG 矢量图", Extensions: []string{"svg"}}}
@@ -264,8 +265,8 @@ func wbRead(f *os.Root, name string) (wbStamp, []byte, error) {
 	if errors.Is(err, os.ErrNotExist) {
 		return wbStamp{}, nil, nil
 	}
-	if err != nil || !a.Mode().IsRegular() || a.Size() <= 0 || a.Size() > wbLimit {
-		return wbStamp{}, nil, errors.New("只能读写 4 MiB 以内的非空普通 SVG 文件，不跟随文件链接。")
+	if err != nil || !a.Mode().IsRegular() || a.Size() <= 0 || a.Size() > wbFileLimit {
+		return wbStamp{}, nil, errors.New("只能读写 16 MiB 以内的非空普通 SVG 文件，不跟随文件链接。")
 	}
 	h, err := f.Open(name)
 	if err != nil {
@@ -276,9 +277,9 @@ func wbRead(f *os.Root, name string) (wbStamp, []byte, error) {
 	if err != nil || !os.SameFile(a, b) || !b.Mode().IsRegular() {
 		return wbStamp{}, nil, wbChanged
 	}
-	data, err := io.ReadAll(io.LimitReader(h, wbLimit+1))
-	if err != nil || len(data) == 0 || len(data) > wbLimit {
-		return wbStamp{}, nil, errors.New("读取失败或文件已超过 4 MiB。")
+	data, err := io.ReadAll(io.LimitReader(h, wbFileLimit+1))
+	if err != nil || len(data) == 0 || len(data) > wbFileLimit {
+		return wbStamp{}, nil, errors.New("读取失败或文件已超过 16 MiB。")
 	}
 	c, err := f.Lstat(name)
 	if err != nil || !os.SameFile(b, c) || c.Size() != int64(len(data)) || b.Size() != c.Size() || !b.ModTime().Equal(c.ModTime()) {
@@ -538,8 +539,8 @@ func (svc *SketchWorkbench) SaveSVG(ctx context.Context, token string, svg strin
 }
 
 func wbCheckXML(data []byte, clean bool) error {
-	if len(data) == 0 || len(data) > wbLimit || !utf8.Valid(data) {
-		return errors.New("需要 4 MiB 以内的 UTF-8 SVG。")
+	if len(data) == 0 || len(data) > wbFileLimit || !utf8.Valid(data) {
+		return errors.New("需要 16 MiB 以内的 UTF-8 SVG。")
 	}
 	input := bytes.TrimPrefix(data, []byte{0xef, 0xbb, 0xbf})
 	dec := xml.NewDecoder(bytes.NewReader(input))
@@ -665,7 +666,7 @@ func wbList(f *wbFolder) (*wbFolderView, error) {
 			break
 		}
 		i, e := entry.Info()
-		if e != nil || !i.Mode().IsRegular() || i.Size() <= 0 || i.Size() > wbLimit {
+		if e != nil || !i.Mode().IsRegular() || i.Size() <= 0 || i.Size() > wbFileLimit {
 			continue
 		}
 		items = append(items, wbFolderItem{entry.Name(), i.Size()})

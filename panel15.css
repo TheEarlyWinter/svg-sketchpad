@@ -1,0 +1,22 @@
+#panel15-dialog{width:min(820px,94vw);max-height:90vh;box-sizing:border-box;overflow:auto;color:#22372f}
+#panel15-dialog [hidden]{display:none!important}
+#panel15-dialog h2,#panel15-dialog p{margin:0}
+#panel15-dialog .p15-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;border-bottom:1px solid #dce5df;padding-bottom:.7rem}
+#panel15-dialog .p15-head>p,.p15-help{font-size:.84rem;color:#51675d}
+#panel15-dialog .p15-kicker{font-size:.72rem;font-weight:700;color:#38765d;letter-spacing:.1em}
+#panel15-dialog .p15-layout{display:grid;grid-template-columns:minmax(11rem, .86fr) minmax(0,1.35fr);gap:1rem;margin:.9rem 0}
+#panel15-dialog .p15-controls{display:grid;gap:.45rem;align-content:start}
+#panel15-dialog .p15-controls label{display:grid;gap:.12rem;font-size:.82rem}
+#panel15-dialog .p15-controls input,#panel15-dialog .p15-controls select{width:100%;min-width:0;box-sizing:border-box}
+#panel15-dialog .p15-two{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#panel15-list{display:grid;gap:.18rem;padding:0;margin:.2rem 0 0;list-style:none;max-height:10rem;overflow:auto}
+#panel15-list li{display:flex;gap:.2rem;align-items:center}
+#panel15-list li span{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#panel15-list li button{padding:.12rem .35rem;font-size:.76rem}
+#panel15-dialog .p15-proof{background:#f2f6f3;border:1px solid #cdd9d1;border-radius:.45rem;min-height:150px;height:clamp(150px,30vh,290px);display:grid;place-items:center;padding:8px}
+#panel15-dialog .p15-proof img{width:100%;height:100%;object-fit:contain}
+#panel15-dialog .p15-review{min-width:0;display:flex;flex-direction:column;gap:.55rem}
+#panel15-detail,#panel15-status{font-size:.83rem;color:#345c49}
+#panel15-dialog .p15-consent{display:flex;align-items:center;gap:.4rem;font-size:.84rem}
+#panel15-dialog footer{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.6rem}
+@media(max-width:640px){#panel15-dialog .p15-layout{grid-template-columns:1fr}#panel15-dialog .p15-proof{height:150px}#panel15-dialog .p15-head{align-items:start;flex-direction:column;gap:.3rem}}

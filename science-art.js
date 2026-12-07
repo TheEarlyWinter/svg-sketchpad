@@ -49,7 +49,7 @@
   function prepare(src){
     src=String(src).trim().replace(/^\uFEFF/,'');
     if(!src)throw Error('请先选择素材、导入文件或粘贴一个 SVG 片段。');
-    if(src.length>svgLimit)throw Error('单份 SVG 最多 4 MiB。');
+    if(src.length>svgLimit)throw Error('单份 SVG 超出画布文件大小上限。');
     // Only explicitly supported SVG primitives are wrapped as a fragment.
     if(/^<(?:g|path|rect|line|circle|ellipse|polygon|polyline|text|defs|image|use|symbol|linearGradient|radialGradient)(?=[\s/>])/.test(src))
       src='<svg xmlns="'+NS+'" xmlns:xlink="http://www.w3.org/1999/xlink">'+src+'</svg>';
@@ -113,7 +113,7 @@
     const wrapper=svg('g',{id,'data-sketch-label':short(name),'data-sketch-fragment':'1',transform:'translate('+num(view.x+(w-ww)/2+i*target*.08)+' '+num(view.y+(h-hh)/2+i*target*.08)+')'});
     wrapper.append(fragment);
     const before=current();
-    if(canvas.getElementsByTagName('*').length+wrapper.getElementsByTagName('*').length+2>3500||before.length+xml.serializeToString(wrapper).length+8>svgLimit)throw Error('插入会超过画布大小或元素数量限制；原图未改变。');
+    if(canvas.getElementsByTagName('*').length+wrapper.getElementsByTagName('*').length+2>globalThis.sketchNodeLimit||before.length+xml.serializeToString(wrapper).length+8>svgLimit)throw Error('插入会超过画布大小或元素数量限制；原图未改变。');
     canvas.append(wrapper);
     try{snap(before);select(wrapper);notify('已追加「'+short(name)+'」，原画布保留，可撤销。');return wrapper;}catch(e){wrapper.remove();throw e;}
   }
@@ -144,7 +144,7 @@
   D('source').oninput=()=>{clear();status('点「检查并预览片段」后再插入。');};
   D('prepare').onclick=()=>show(D('source').value,D('name').value||'粘贴的素材');
   D('file').onchange=async()=>{const f=D('file').files[0];clear();D('source').value='';if(!f)return;const token=rev;
-    if(f.size>svgLimit){status('SVG 文件最大为 4 MiB。');return;}
+    if(f.size>svgLimit){status('SVG 文件超出画布文件大小上限。');return;}
     try{const src=await f.text();if(token===rev&&dlg.open)show(src,f.name.replace(/\.svg$/i,''));}catch{if(token===rev)status('读取文件失败。');}};
   D('consent').onchange=sync;D('close').onclick=()=>dlg.close();
   dlg.addEventListener('close',()=>{clear();docAtOpen=null;});
@@ -157,7 +157,7 @@
   D('delete').onclick=()=>{D('confirm-delete').hidden=false;status('只删除素材库里的副本，不影响画布内的图形。');};
   D('confirm-delete').onclick=async()=>{if(!local)return;const old=local,t=rev;
     try{await storeAsset({id:old},true);if(t===rev){local=null;D('confirm-delete').hidden=true;await reloadList();sync();status('已删除本机副本，当前预览仍可插入。');}}catch(e){status(e.message);}};
-  globalThis.sketchFragment=Object.freeze({prepare,insert});
+  globalThis.sketchFragment=Object.freeze({prepare,insert,remap});
   // Color controls complement (rather than replace) the legacy simple fill row.
   const pal=html('fieldset',{id:'art-palette'});pal.innerHTML='<legend>科研配色</legend><label>应用到<select id="art-paint"><option value="fill">填充</option><option value="stroke">描边</option></select></label><label>色板<select id="art-palette-kind"><option value="okabe">Okabe–Ito 色盲友好</option><option value="muted">期刊低饱和</option><option value="mono">灰度打印</option></select></label><div id="art-swatches"></div><label>自选色<input id="art-color" type="color" value="#0072b2"></label><small id="art-color-help"></small>';
   $('fields').after(pal);const P=k=>pal.querySelector('#art-'+k);

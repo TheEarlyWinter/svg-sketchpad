@@ -110,7 +110,7 @@ function pastePlan(c){
  check(c&&c.doc===root&&root.contains(c.parent),'没有当前画布的副本；请在此画布重新复制。');
  check(c.parent===root||!c.parent.closest('['+LOCK+'="1"],['+HIDDEN+'="1"]'),'粘贴位置已受保护。');
  const nodes=c.nodes.map(n=>n.cloneNode(true)), flat=nodes.flatMap(allEl), all=[root,...root.querySelectorAll('*')];
- check(all.length+flat.length<=3500,'复制后将超过 3500 个元素上限。');
+ check(all.length+flat.length<=globalThis.sketchNodeLimit,'复制后将超过画布元素上限。');
  const occupied=new Set(all.map(n=>n.id).filter(Boolean)), usedKeys=new Set(all.map(n=>n.getAttribute('data-sketch-node')).filter(Boolean));
  const counts=new Map();for(const el of all)if(el.id)counts.set(el.id,(counts.get(el.id)||0)+1); const idMap=new Map(),keyMap=new Map();let keySeq=0;
  for(const e of flat){
@@ -141,7 +141,7 @@ function group(ns){
  const parent=ns[0].parentElement;check(ns.every(n=>n.parentElement===parent&&!attached(n)),'仅能编组同一父组的普通对象；连接端点及绑定标签不移动。');
  const set=new Set(ns),siblings=[...parent.children],b=siblings.indexOf(ns[0]),e=siblings.indexOf(ns.at(-1));
  check(siblings.slice(b,e+1).every(n=>set.has(n)||!shape.has(n.localName)),'所选对象之间夹着其他图层。请先整理层级，避免编组改变遮挡关系。');
- check(root.querySelectorAll('*').length+2<=3500,'编组后会超出图层上限。');
+ check(root.querySelectorAll('*').length+2<=globalThis.sketchNodeLimit,'编组后会超出图层上限。');
  const old=current(),g=document.createElementNS(NS,'g');g.setAttribute('data-sketch-label','组合');g.setAttribute('data-sketch-editor-group','1');parent.insertBefore(g,ns[0]);ns.forEach(n=>g.append(n));commit(old,g,'已编成一组，原有引用和顺序保留。');
 }
 const safeGroupAttrs=new Set(['id','transform','data-sketch-label','data-sketch-label-default','data-sketch-select','data-sketch-locked','data-sketch-editor-group','xmlns']);
