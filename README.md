@@ -6,9 +6,10 @@
 
 ## 下载和打开
 
-从 [GitHub Releases](https://github.com/TheEarlyWinter/svg-sketchpad/releases) 下载：
-- **Windows**：运行 `SVG-Sketchpad-v14.exe`（需要 WebView2）。也可下载随附许可证与使用说明的 ZIP。
+从 [v1.4 Release](https://github.com/TheEarlyWinter/svg-sketchpad/releases/tag/v1.4) 下载：
+- **Windows 整包（推荐）**：[SVG-Sketchpad-v14-Windows.zip](https://github.com/TheEarlyWinter/svg-sketchpad/releases/download/v1.4/SVG-Sketchpad-v14-Windows.zip)。解压后运行 `SVG-Sketchpad-v14.exe`（需要 WebView2）。整包包含离线网页、CLI、使用说明、源码，以及 `0305f50` 的回归脚本和验收记录；可在包内 `RELEASE-CONTENTS.md` 核对来源。
 - **离线网页版**：下载 `index.html`，用 Edge 或 Chrome 打开。不需要运行开发服务器。
+- **只要测试和源码**：可单独下载 `SVG-Sketchpad-v14-QA.zip`。GitHub 自动生成的 `Source code` 指向原 `v1.4` 标签，不是包含本次 QA 修复的整包。
 
 ## 快速上手
 
