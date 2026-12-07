@@ -1,4 +1,5 @@
 'use strict';
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs/promises'),os=require('node:os'),{pathToFileURL}=require('node:url');
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
@@ -8,7 +9,7 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(pathToFileURL(path.join(dir,'index.html')).href);
  const data='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720"><rect id="background" x="0" y="0" width="1280" height="720" fill="#f3f8f5"/><rect id="node_a" x="550" y="292" width="120" height="88" rx="8" fill="#487e66"/><text id="caption" x="575" y="342" fill="#fff" font-size="16">A</text></svg>';
- await p.locator('#source').click();await p.locator('#code').fill(data);await p.locator('#apply').click();
+ await clickLauncher(p, 'source');await p.locator('#code').fill(data);await p.locator('#apply').click();
  const art=()=>p.evaluate(()=>current()), before=await art(), raw=p.locator('#stage > svg'), hit=raw.locator('#node_a');
  const point=await hit.evaluate(n=>{const q=new DOMPoint(605,322).matrixTransform(n.getScreenCTM());return [q.x,q.y]});
  await p.mouse.move(...point);await p.mouse.wheel(0,-260);

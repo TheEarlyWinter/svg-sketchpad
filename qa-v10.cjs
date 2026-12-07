@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core'), a=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), os=require('node:os'), {pathToFileURL}=require('node:url');
 (async()=>{
  const remote=process.env.SKETCH_CDP, dir=process.argv[2], restart=process.argv[3]==='restart';
@@ -11,7 +12,7 @@ const {chromium}=require('playwright-core'), a=require('node:assert/strict'), fs
  const heading=()=>stage.locator('#flow-title').textContent();
  const templateTitle='组会流程底稿', original='材料测试流程';
  const settled=()=>p.waitForFunction(()=>document.querySelector('#personal-dialog')?.getAttribute('aria-busy')!=='true');
- const dialog=async()=>{await per('launcher').click();await settled();};
+ const dialog=async()=>{await clickLauncher(p, 'personal-launcher');await settled();};
  const save=async name=>{await per('new').click();await per('name').fill(name);await per('save').click();await settled();};
  const editTitle=async s=>{await layer('flow-title').click();const input=p.getByRole('textbox',{name:'文字',exact:true});await input.fill(s);await input.press('Tab');};
  if(restart){

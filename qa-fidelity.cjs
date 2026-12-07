@@ -1,4 +1,5 @@
 'use strict';
+const {clickLauncher, launcher, revealLauncher} = require('./test-ui.cjs');
 // Run with NODE_PATH pointing to playwright-core: node qa-fidelity.cjs [project-directory]
 // Source-only mode builds an isolated temporary HTML if the final index.html is not ready.
 const assert = require('node:assert/strict');
@@ -73,7 +74,7 @@ async function compareImages(page, source, exported, png, width, height) {
 async function review(b) {
   const {ctx,page}=await contextPage(b);
   try {
-    const stage=page.locator('#stage > svg'), badge=page.locator('header #fidelity'), dialog=page.locator('#fidelity-dialog');
+    const stage=page.locator('#stage > svg'), badge=launcher(page, 'fidelity'), dialog=page.locator('#fidelity-dialog');
     const snapshot=()=>stage.evaluate(el=>el.outerHTML);
     const before=await snapshot(), input=fixture('fidelity-mixed.svg'), code=fs.readFileSync(input,'utf8');
     assert.equal(await badge.count(),1);
@@ -87,19 +88,20 @@ async function review(b) {
     assert.equal(await snapshot(),before);
     await page.keyboard.press('Escape');
     assert.equal(await snapshot(),before);
-    assert.doesNotMatch(await badge.innerText(),/4/);
-    await page.locator('#source').click(); await page.locator('#code').fill(code); await page.locator('#apply').click();
+    assert.doesNotMatch(await (await revealLauncher(page, 'fidelity')).innerText(),/4/);
+    await clickLauncher(page, 'source'); await page.locator('#code').fill(code); await page.locator('#apply').click();
     await dialog.waitFor({state:'visible'}); await page.locator('#fidelity-cancel').click();
     assert.equal(await snapshot(),before);
-    assert.equal(await page.locator('#code').inputValue(),code);
+    // Textarea values use LF on all platforms; git may check this fixture out with CRLF.
+    assert.equal(await page.locator('#code').inputValue(),code.replace(/\r\n?/g,'\n'));
     await page.locator('#apply').click(); await page.locator('#fidelity-proceed').click();
     assert.equal(await stage.locator('style, animate').count(),0);
     assert.equal(await stage.locator('image').getAttribute('href'),null);
     assert.match(await stage.locator('text').getAttribute('style'),/^fill:/);
     assert.doesNotMatch(await stage.locator('text').getAttribute('style'),/word-spacing/);
-    assert.match(await badge.innerText(),/4/);
+    assert.match(await (await revealLauncher(page, 'fidelity')).innerText(),/4/);
     await page.locator('#layers').getByRole('button',{name:'色块',exact:true}).click(); await page.keyboard.press('ArrowRight');
-    await badge.click(); assert.match(await page.locator('#fidelity-summary').innerText(),/4 处/);
+    await clickLauncher(page, 'fidelity'); assert.match(await page.locator('#fidelity-summary').innerText(),/4 处/);
     assert.equal(await page.locator('#fidelity-proceed').isVisible(),false);
     await page.locator('#fidelity-cancel').click();
     // A fresh clean installation must clear, even when innocuous style formatting is normalized.
@@ -107,7 +109,7 @@ async function review(b) {
     await page.locator('#file').setInputFiles({name:'clean.svg',mimeType:'image/svg+xml',buffer:Buffer.from(normalized)});
     await page.locator('#discard-confirm').click();
     await page.waitForFunction(()=>document.getElementById('filename').textContent==='clean.svg');
-    assert.doesNotMatch(await badge.innerText(),/4/);
+    assert.doesNotMatch(await (await revealLauncher(page, 'fidelity')).innerText(),/4/);
     assert.equal(await dialog.isVisible(),false);
     console.log('PASS preflight: file + source; cancel/Escape leave canvas intact; warning lists 4 actual losses; no raw external URL; ordinary edit keeps report; clean import clears.');
   } finally {await ctx.close();}
@@ -136,7 +138,7 @@ async function diagram(b, name, width, height, options={}) {
     await page.waitForFunction(n=>document.getElementById('filename').textContent===n,name);
     const stage=page.locator('#stage > svg');
     assert.equal(await page.locator('#fidelity-dialog').isVisible(),false,name);
-    const badge=await page.locator('header #fidelity').innerText();
+    const badge=await (await revealLauncher(page, 'fidelity')).innerText();
     if(options.staticMotion){assert.match(badge,new RegExp(String(options.staticMotion)));assert.equal(await stage.locator('animate,animateTransform').count(),0)}
     else assert.doesNotMatch(badge,/\d/);
     const geometry=await stage.boundingBox();

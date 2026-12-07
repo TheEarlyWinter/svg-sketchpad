@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
 const dir=process.argv[2],remote=process.env.SKETCH_CDP;
@@ -57,7 +58,7 @@ const dir=process.argv[2],remote=process.env.SKETCH_CDP;
   assert.equal(await stage.locator('#compare-rightTitle').textContent(),compare.rightTitle);
   if(!remote)await page.screenshot({path:path.join(os.tmpdir(),'svg-sketchpad-v07.png')});
   const cmp=await download('SVG','svg-sketchpad-v07-compare.svg');assert.match(cmp.toString(),/光照条件对照示意/);
-  await page.waitForTimeout(850);await l('drafts').click();
+  await page.waitForTimeout(850);await clickLauncher(page, 'drafts');
   assert.ok(await page.locator('#drafts-list .draft-restore').count()>=2);await l('drafts-close').click();
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
   console.log('PASS: flow and comparison templates, preview + field retention, dirty-canvas cancel/confirm, editable linked arrows, SVG/PNG exports, local drafts; zero external requests');

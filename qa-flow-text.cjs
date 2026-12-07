@@ -1,5 +1,6 @@
 /* Drive the actual text↔SVG feature. Use a disposable WebView if SKETCH_CDP is supplied. */
 'use strict';
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs/promises'),{pathToFileURL}=require('node:url');
 const dir=path.resolve(process.argv[2]||__dirname),remote=process.env.SKETCH_CDP;
 const native='<svg xmlns="http://www.w3.org/2000/svg" width="500" height="220" viewBox="0 0 500 220"><text id="old_title" x="15" y="30">原有图稿</text></svg>';
@@ -12,7 +13,7 @@ try{
  if(remote)await p.reload();else await p.goto(pathToFileURL(path.join(dir,'index.html')).href);
  // In a grouped toolbar the native button may live in a closed menu. Triggering its
  // real button action here keeps the test independent of the chosen workbench layout.
- const activate=id=>p.locator('#'+id).evaluate(n=>n.click());
+ const activate=id=>clickLauncher(p,id);
  const load=async source=>{await activate('source');await p.locator('#code').fill(source);await p.locator('#apply').click();};
  const get=()=>p.evaluate(()=>current()),ft=id=>p.locator('#ft-'+id);
  await load(native);const original=await get(),depth=await p.evaluate(()=>past.length);

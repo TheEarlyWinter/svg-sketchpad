@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 // v1.2: actual user-facing editor paths, standalone Edge or an already running WebView2.
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),fs=require('node:fs'),
   path=require('node:path'),os=require('node:os'),{pathToFileURL}=require('node:url');
@@ -11,7 +12,7 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),fs=r
   p.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith('http://mygo.localhost/'))net.push(r.url())});
   if(remote)await p.reload();else await p.goto(pathToFileURL(path.join(dir,'index.html')).href);
   const id=k=>p.locator('#'+k), s=id('stage').locator(':scope > svg'), n=k=>s.locator('#'+k), lyr=k=>p.locator('#layers button[data-layer-id="'+k+'"]');
-  async function load(src){await id('source').click();await id('code').fill(src);await id('apply').click();await id('dialog').waitFor({state:'hidden'})}
+  async function load(src){await clickLauncher(p, 'source');await id('code').fill(src);await id('apply').click();await id('dialog').waitFor({state:'hidden'})}
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="410" viewBox="0 0 640 410">'
    +'<g id="text_7" transform="translate(42 50)"><text id="math-label" font-family="sans-serif"><title>可访问的标签</title>\n '
    +'<tspan id="run-a" x="0" y="0" style="font-size:23px;fill:#a53821">A</tspan>\n '

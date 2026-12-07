@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os');
 (async()=>{
  const endpoint=process.env.SKETCH_CDP;if(!endpoint)throw Error('Native WebView required');
@@ -7,7 +8,7 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),fs=r
   const c=await b.newBrowserCDPSession();
   await c.send('Browser.setDownloadBehavior',{behavior:'allowAndName',downloadPath:dir,eventsEnabled:true});
   const p=b.contexts()[0].pages()[0];await p.reload();
-  await p.locator('#science-batch').click();
+  await clickLauncher(p, 'science-batch');
   await p.locator('#sb-files-mode').click();
   await p.locator('#sb-term').check(); await p.locator('#sb-from').fill('sample position'); await p.locator('#sb-to').fill('sample coordinate');
   await p.locator('#sb-files').setInputFiles([1,2,3,4,5].map(i=>path.join(process.argv[2],'fixtures','mpl-v12-'+i+'.svg')));

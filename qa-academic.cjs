@@ -1,4 +1,5 @@
 'use strict';
+const {clickLauncher} = require('./test-ui.cjs');
 // node qa-academic.cjs <built app dir> [output folder]. Clipboard is emulated so the user's real clipboard is untouched.
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{const b=await chromium.launch({channel:'msedge',headless:true});try{
@@ -10,7 +11,7 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),fs=r
  await p.goto(pathToFileURL(path.join(process.argv[2]||'.','index.html')).href);
  const el=id=>p.locator('#'+id),stage=p.locator('#stage>svg');
  await p.evaluate(()=>{if(document.querySelector('dialog[open]')?.id.match(/welcome|start|onboard/i))document.querySelector('dialog[open]').close();});
- async function show(id){const target=el(id);if(!await target.isVisible()&&await el('b14-advanced-toggle').isVisible())await el('b14-advanced-toggle').click();if(!await target.isVisible())await p.evaluate(id=>{const n=document.getElementById(id);if(!n)throw Error('Missing user control '+id);const d=n.closest('details');if(d)d.open=true;},id);await target.click();}
+ const show = id => clickLauncher(p, id);
  async function download(button){const ev=p.waitForEvent('download');await button.click();const d=await ev;return fs.readFile(await d.path());}
  await show('new-canvas');await el('canvas-preset').selectOption('toc');if(await el('canvas-discard-confirm').isVisible())await el('canvas-discard-confirm').check();await el('canvas-create').click();a.equal(await stage.getAttribute('width'),'8.25cm');a.equal(await stage.getAttribute('height'),'4.45cm');
  const raw='<svg xmlns="http://www.w3.org/2000/svg" width="8.5cm" height="6.375cm" viewBox="0 0 241 180.75"><rect id="box" x="12" y="5" width="40" height="15" fill="#ff0000"/><path id="thin" d="M15 25h40" stroke="red" stroke-width=".4"/><text id="tiny" x="15" y="43" font-size="5.5" fill="blue">Five</text><g transform="scale(2)"><text id="big" x="40" y="20" font-size="4" fill="green">Eight</text></g><g data-sketch-locked="1"><rect id="fixed" x="77" y="63" width="24" height="30" fill="#00ff00"/></g><g opacity="0"><text id="hidden" x="5" y="8" font-size="1">NO</text></g></svg>';

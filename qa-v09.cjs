@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core'), a=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), os=require('node:os'), {pathToFileURL}=require('node:url');
 (async()=>{
  const remote=process.env.SKETCH_CDP, dir=process.argv[2];
@@ -29,16 +30,16 @@ const {chromium}=require('playwright-core'), a=require('node:assert/strict'), fs
  await el('redo').click();a.equal(await layer('flow-card2').textContent(),'光照 观察区');
  await layer('flow-card2').click();await p.keyboard.press('ArrowDown');a.notEqual(await arrow.getAttribute('d'),d);
  await search.fill('flow-step2');await layer('flow-step2').click();await name.fill('光照标题 & 记录');await el('layer-name-save').click();
- await el('layer-clear').click();await el('agent').click();a.match(await el('agent-brief').inputValue(),/光照标题 & 记录/);await el('agent-close').click();
+ await el('layer-clear').click();await clickLauncher(p, 'agent');a.match(await el('agent-brief').inputValue(),/光照标题 & 记录/);await el('agent-close').click();
  await p.getByRole('button',{name:'折叠 光照 观察区',exact:true}).count()<=0 && await p.getByRole('button',{name:'展开 光照 观察区',exact:true}).click();
- await layer('flow-step2').click();await layer('flow-step3').click({modifiers:['Shift']});await el('agent-batch').click();
+ await layer('flow-step2').click();await layer('flow-step3').click({modifiers:['Shift']});await clickLauncher(p, 'agent-batch');
  a.match(await el('batch-brief').inputValue(),/光照标题 & 记录/);await el('batch-close').click();
  await search.fill('光照');a.equal(await layer('flow-paper').count(),0);
  if(!remote)await p.screenshot({path:path.join(os.tmpdir(),'SVG-Sketchpad-v09-layers.png')});
  const pending=p.waitForEvent('download');await el('save').click();const downloaded=await pending;
  const file=path.join(os.tmpdir(),'SVG-Sketchpad-v09-roundtrip.svg');await downloaded.saveAs(file);
  const xml=fs.readFileSync(file,'utf8');a.match(xml,/data-sketch-label="光照标题 &amp; 记录"/);a.match(xml,/id="flow-card2"/);
- await p.waitForTimeout(850);await p.reload();await el('drafts').click();
+ await p.waitForTimeout(850);await p.reload();await clickLauncher(p, 'drafts');
  await p.locator('.draft-restore').first().click();
  if(await el('drafts-confirm').isVisible())await el('drafts-confirm').click();
  await layer('flow-card2').waitFor();a.equal(await layer('flow-card2').textContent(),'光照 观察区');

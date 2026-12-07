@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url'),{chromium}=require('playwright-core');
 (async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true});
@@ -8,9 +9,9 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     await p.goto(pathToFileURL(path.resolve(process.argv[2]||'.','index.html')).href);
     const L=k=>p.locator('#'+k),stage=p.locator('#stage > svg'),layer=k=>p.locator('#layers').getByRole('button',{name:k,exact:true}).first(),content=()=>p.evaluate(()=>current());
     const src='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400"><defs><linearGradient id="paint"><stop stop-color="red"/></linearGradient></defs><rect id="A" x="70" y="110" width="95" height="45" fill="#b9dbd0"/><rect id="B" x="415" y="220" width="100" height="50" fill="#ecc695"/></svg>';
-    await L('source').click();await L('code').fill(src);await L('apply').click();const original=await content();
+    await clickLauncher(p, 'source');await L('code').fill(src);await L('apply').click();const original=await content();
     const frag='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 80 40"><defs><linearGradient id="paint"><stop stop-color="#0044cc"/></linearGradient><path id="A" d="M1 1l28 15h-27Z"/></defs><use id="B" xlink:href="#A" fill="url(#paint)"/></svg>';
-    await L('art-launcher').click();await L('art-file').setInputFiles({name:'Gradient.svg',mimeType:'image/svg+xml',buffer:Buffer.from(frag)});
+    await clickLauncher(p, 'art-launcher');await L('art-file').setInputFiles({name:'Gradient.svg',mimeType:'image/svg+xml',buffer:Buffer.from(frag)});
     await p.waitForFunction(()=>document.getElementById('art-insert').disabled===false);
     await L('art-save').click();await p.locator('#art-local button').filter({hasText:'Gradient'}).waitFor();await L('art-insert').click();
     let fragments=stage.locator('g[data-sketch-fragment="1"]');assert.equal(await fragments.count(),1);
@@ -21,16 +22,16 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     let check=await checkLocalRefs();assert.deepEqual(check[0].slice(0,2),[true,true]);assert.notEqual(check[0][2],'paint');assert.notEqual(check[0][3],'A');
     await L('undo').click();assert.equal(await content(),original);
     await L('redo').click();const first=await content();
-    await L('art-launcher').click();await p.locator('#art-local button').filter({hasText:'Gradient'}).click();await L('art-insert').click();
+    await clickLauncher(p, 'art-launcher');await p.locator('#art-local button').filter({hasText:'Gradient'}).click();await L('art-insert').click();
     check=await checkLocalRefs();assert.equal(check.length,2);assert.deepEqual(check[1].slice(0,2),[true,true]);assert.notEqual(check[0][2],check[1][2]);
     await L('undo').click();assert.equal(await content(),first);
-    await L('art-launcher').click();await L('art-source').fill('<g><use href="#A"/></g>');await L('art-prepare').click();await L('art-insert').click();
+    await clickLauncher(p, 'art-launcher');await L('art-source').fill('<g><use href="#A"/></g>');await L('art-prepare').click();await L('art-insert').click();
     assert.match(await L('art-status').innerText(),/片段之外/);assert.equal(await content(),first);
     await L('art-source').fill('<g><rect x="120" y="205" width="80" height="90" onclick="unsupported()" fill="blue"/></g>');await L('art-prepare').click();
     assert.equal(await L('art-insert').isDisabled(),true);await L('art-consent').check();await L('art-insert').click();
     assert.notEqual(await content(),first);assert.ok(!(await content()).includes('onclick'));
     await L('undo').click();assert.equal(await content(),first);
-    await L('art-launcher').click();await p.locator('#art-built').getByRole('button',{name:'显微镜'}).click();await L('art-insert').click();assert.equal(await fragments.count(),2);assert.equal(await stage.locator('g[data-sketch-label="显微镜"]').count(),1);
+    await clickLauncher(p, 'art-launcher');await p.locator('#art-built').getByRole('button',{name:'显微镜'}).click();await L('art-insert').click();assert.equal(await fragments.count(),2);assert.equal(await stage.locator('g[data-sketch-label="显微镜"]').count(),1);
     await layer('A').click();await L('art-palette-kind').selectOption('muted');await p.locator('#art-swatches button').first().click();assert.equal(await stage.locator('#A').getAttribute('fill'),'#496a81');
     await L('art-paint').selectOption('stroke');await L('art-color').fill('#aabbcc');await L('art-color').dispatchEvent('change');assert.equal(await stage.locator('#A').getAttribute('stroke'),'#aabbcc');
     await L('draw-connect').click();await layer('A').click();await layer('B').click();
@@ -54,8 +55,8 @@ const assert=require('node:assert/strict'),path=require('node:path'),{pathToFile
     });assert.ok(barPixels[0]>150&&barPixels[3]>120,'exported T-bar should be red above the shaft, got '+barPixels);
     await L('undo').click();assert.equal(await content(),withStyle);await L('redo').click();assert.equal(await content(),curved);
     await layer('连接线1').click();await p.getByRole('button',{name:'删除选中对象',exact:true}).click();assert.equal(await labelN.count(),0);assert.equal(await pathN.count(),0);await L('undo').click();assert.equal(await content(),curved);
-    await L('source').click();await L('code').fill(curved);await L('apply').click();assert.equal(await labelN.count(),1);assert.match(await pathN.getAttribute('d'),/ Q/);
-    await p.reload();await L('art-launcher').click();await p.locator('#art-local button').filter({hasText:'Gradient'}).click();await L('art-delete').click();await L('art-confirm-delete').click();await p.waitForFunction(()=>!document.querySelector('#art-local button'));await L('art-close').click();
+    await clickLauncher(p, 'source');await L('code').fill(curved);await L('apply').click();assert.equal(await labelN.count(),1);assert.match(await pathN.getAttribute('d'),/ Q/);
+    await p.reload();await clickLauncher(p, 'art-launcher');await p.locator('#art-local button').filter({hasText:'Gradient'}).click();await L('art-delete').click();await L('art-confirm-delete').click();await p.waitForFunction(()=>!document.querySelector('#art-local button'));await L('art-close').click();
     assert.deepEqual(errors,[]);assert.deepEqual(net,[]);console.log('PASS science-art: local file/sanitized fragment, isolated refs, preview consent, built-in icons, durable custom assets, scientific/native colors, legacy/styled arrow, T-bar/bidirectional, dash/route/attached labels, movement/delete/undo/reopen, zero remote requests.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

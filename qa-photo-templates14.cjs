@@ -1,11 +1,11 @@
 'use strict';
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
  const b=await chromium.launch({channel:'msedge',headless:true});
  try{
   const p=await b.newPage({viewport:{width:1440,height:980}});p.setDefaultTimeout(8500);const fails=[],net=[];
   p.on('pageerror',e=>fails.push(String(e)));p.on('request',q=>{if(/^https?:/.test(q.url()))net.push(q.url())});
-  await p.addInitScript(()=>{try{localStorage.setItem('sketch14.advancedPinned','1')}catch{}});
   await p.goto(pathToFileURL(path.join(process.argv[2]||'.','index.html')).href);
   const by=x=>p.locator('#'+x),svg=()=>p.evaluate(()=>current());
   await by('templates').click();const initial=await svg();
@@ -24,7 +24,7 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path
   if(await by('template-warning').isVisible())await by('template-confirm').check();
   await by('template-create').click();await by('templates-dialog').waitFor({state:'hidden'});
   a.equal(await by('compare-group4Title').textContent(),'对照组 D');
-  const before=await svg();await by('photo14-open').click();
+  const before=await svg();await clickLauncher(p, 'photo14-open');
   const encode=fmt=>p.evaluate(fmt=>{const c=document.createElement('canvas');c.width=240;c.height=160;const x=c.getContext('2d');x.fillStyle='#274b5a';x.fillRect(0,0,240,160);x.fillStyle='#acca9b';x.fillRect(90,45,85,69);return c.toDataURL(fmt).split(',')[1]},fmt);
   const jpg=Buffer.from(await encode('image/jpeg'),'base64');
   await by('photo14-file').setInputFiles({name:'sample.jpg',mimeType:'image/jpeg',buffer:jpg});

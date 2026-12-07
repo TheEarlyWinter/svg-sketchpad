@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
 const dir=process.argv[2],remote=process.env.SKETCH_CDP;
@@ -9,7 +10,7 @@ const dir=process.argv[2],remote=process.env.SKETCH_CDP;
   const home=pathToFileURL(path.join(dir,'index.html')).href;
   if(remote)await page.reload();else await page.goto(home);
   const l=id=>page.locator('#'+id), stage=()=>page.locator('#stage > svg'), button=name=>page.getByRole('button',{name,exact:true});
-  const paste=async src=>{await button('源码 / 粘贴').click();await l('code').fill(src);await l('apply').click()};
+  const paste=async src=>{await clickLauncher(page, 'source');await l('code').fill(src);await l('apply').click()};
   const svg=' <svg xmlns="http://www.w3.org/2000/svg" width="180" height="100" viewBox="0 0 100 100"><defs><linearGradient id="g"><stop stop-color="#336688"/><stop offset="1" stop-color="#77aa99"/></linearGradient><marker id="m" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><polygon points="0,0 9,5 0,10" fill="#336688"/></marker></defs><rect x="0" y="0" width="100" height="100" fill="url(#g)"/><text id="标题" x="10" y="25" font-size="15" fill="#fff" font-family="sans-serif">中文示意图</text><path d="M10 60H85" stroke="#fff" fill="none" marker-end="url(#m)"/></svg>';
   await paste(svg); assert.equal(await l('fidelity-dialog').evaluate(d=>d.open),false);
   assert.equal(await stage().locator('linearGradient').count(),1);
@@ -27,7 +28,7 @@ const dir=process.argv[2],remote=process.env.SKETCH_CDP;
   await page.waitForTimeout(1000);
   if(remote)await page.reload();else{const ctx=page.context();const newPage=await ctx.newPage();await page.close();page=newPage;bind();await page.goto(home);}
   assert.notEqual(await stage().locator('#标题').textContent(),'已保存在这台电脑');
-  if(!await l('drafts-dialog').evaluate(d=>d.open))await l('drafts').click();
+  if(!await l('drafts-dialog').evaluate(d=>d.open))await clickLauncher(page, 'drafts');
   const restore=page.locator('#drafts-list .draft-restore').first();await restore.click();
   if(await l('drafts-confirm').isVisible()&&await l('drafts-confirm').isEnabled())await l('drafts-confirm').click();
   await page.waitForFunction(()=>document.querySelector('#stage svg #标题')?.textContent==='已保存在这台电脑');
@@ -40,7 +41,7 @@ const dir=process.argv[2],remote=process.env.SKETCH_CDP;
   if(!remote)await page.screenshot({path:path.join(os.tmpdir(),'svg-sketchpad-v06.png')});
   await l('fidelity-proceed').click();assert.equal(await stage().locator('#newText').textContent(),'兼容测试');
   assert.equal(await stage().locator('style,animate').count(),0);
-  await l('fidelity').click();assert.match(await l('fidelity-list').textContent(),/style|样式/);await page.keyboard.press('Escape');
+  await clickLauncher(page, 'fidelity');assert.match(await l('fidelity-list').textContent(),/style|样式/);await page.keyboard.press('Escape');
   assert.deepEqual(errors,[]);assert.deepEqual(net,[]);
   console.log('PASS: native viewport aspect & alpha pixels, gradient and arrow markers, local draft after close/reopen, lossy import cancel/confirm, persisted fidelity report, zero external requests');
  }finally{if(!remote)await browser.close()}

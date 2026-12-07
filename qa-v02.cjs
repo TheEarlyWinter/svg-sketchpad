@@ -1,3 +1,4 @@
+const {clickLauncher, openDetails} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core');
 const path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 (async()=>{
@@ -18,7 +19,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url'),assert=requi
   
   const btn=(n)=>page.locator('#agent-'+n);
   await page.getByRole('button',{name:'标题',exact:true}).click();
-  await page.locator('#agent').click();
+  await clickLauncher(page, 'agent');
   await btn('goal').fill('改标题为「Agent 协作示例」，只改标题颜色。');
   assert.match(await btn('brief').inputValue(),/Agent 协作示例/);
   await btn('example').click();
@@ -40,7 +41,7 @@ const path=require('node:path'),{pathToFileURL}=require('node:url'),assert=requi
   await page.getByRole('button',{name:'撤销',exact:true}).click();
   assert.equal(await heading.textContent(),'光响应相变示意图');assert.equal(await heading.getAttribute('fill'),'#184d3e');
   await page.getByRole('button',{name:'标题',exact:true}).click();await fill.click();
-  await page.locator('#agent').click();
+  await clickLauncher(page, 'agent');
   await btn('patch').fill(JSON.stringify(patch));await btn('preview').click();
   assert.ok(await btn('apply').isDisabled());
   await btn('close').click();
@@ -49,11 +50,12 @@ const path=require('node:path'),{pathToFileURL}=require('node:url'),assert=requi
     await page.screenshot({path:path.join(require('node:os').tmpdir(),'svg-sketchpad-v02.png')});
   }
 
-  await page.getByRole('button',{name:'源码 / 粘贴'}).click();
+  await clickLauncher(page, 'source');
   await page.locator('#code').fill('<svg viewBox="0 0 120 80"><rect id="fields" width="120" height="80" fill="#578e6f"/></svg>');
   await page.locator('#apply').click();
   assert.equal(await page.locator('#stage svg rect').getAttribute('fill'),'#578e6f');
   await page.getByRole('button',{name:'fields',exact:true}).click();
+  await openDetails(page, '#ap14-advanced');
   assert.equal(await page.getByLabel('填充颜色',{exact:true}).inputValue(),'#578e6f');
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
   console.log('PASS: novice guide/swatch/undo, Agent round trip and rejections, paste without xmlns, no external requests');

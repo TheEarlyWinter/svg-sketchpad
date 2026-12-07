@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict'),path=require('node:path'),os=require('node:os'),fs=require('node:fs'),{pathToFileURL}=require('node:url');
 const dir=process.argv[2], remote=process.env.SKETCH_CDP;
@@ -11,7 +12,7 @@ const dir=process.argv[2], remote=process.env.SKETCH_CDP;
   const loc=id=>page.locator('#'+id),stage=page.locator('#stage > svg'),button=name=>page.getByRole('button',{name,exact:true});
   const e=id=>stage.locator('#'+id), layoutLayer=id=>page.locator('#layers').getByRole('button',{name:id,exact:true});
   const src='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520"><text x="80" y="75" font-family="sans-serif" font-size="32" font-weight="700" fill="#164637">实验步骤流程图</text><text x="80" y="110" font-family="sans-serif" font-size="15" fill="#536b61">0.4 示例 · 移动节点，连线会跟上</text><g id="预处理"><rect x="80" y="180" width="110" height="90" rx="14" fill="#c7eadf"/><text x="135" y="230" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#164637">预处理</text></g><g id="照光"><rect x="335" y="230" width="130" height="90" rx="14" fill="#efe5c5"/><text x="400" y="280" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#514622">照光</text></g><g id="表征"><rect x="700" y="140" width="120" height="90" rx="14" fill="#e0d9f4"/><text x="760" y="190" text-anchor="middle" font-size="20" font-family="sans-serif" fill="#47366d">表征</text></g></svg>';
-  await button('源码 / 粘贴').click();await loc('code').fill(src);await loc('apply').click();
+  await clickLauncher(page, 'source');await loc('code').fill(src);await loc('apply').click();
   for(const [i,k] of ['预处理','照光','表征'].entries())await layoutLayer(k).click(i?{modifiers:['Shift']}:{});
   assert.match(await loc('layout-count').textContent(),/3/);
   const screen=await stage.boundingBox();

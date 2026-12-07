@@ -26,3 +26,18 @@
 ## 构建和许可
 
 运行 PowerShell `./build.ps1`（Go 1.27.3、MyGo 0.11.1）。只生成离线网页用 `./build.ps1 -HtmlOnly`。测试脚本使用单独安装的 Playwright Core 和 Edge。软件源码采用 [MIT](LICENSE)；Windows 包依赖见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+## 回归验收
+
+先构建，再运行脚本。需本机安装 Microsoft Edge，并让 Node 能找到已安装的 `playwright-core`（项目的 `node_modules`，或设置 `NODE_PATH`）。
+
+```powershell
+./build.ps1
+node run-regression.cjs
+go test -count=1 ./...
+```
+
+- `--browser` 只跑离线 HTML；可先用 `./build.ps1 -HtmlOnly`。测试从界面可见的入口打开工具，例如「高阶工具」；不会用程序点击绕过隐藏按钮。
+- `--native` 只跑 Windows 桌面自动化（重启恢复、实际 ZIP 下载、矢量 PDF、本机 Agent 收件箱）。每组使用独立临时 WebView2 配置，不会打开你的草稿。无参数会运行 HTML 和这组桌面自动化。
+- `--native-picker` 单独自动验收 Windows 系统选文件、保存/另存及文件夹入口。需交互式桌面及标准文件选择器；若第三方工具接管系统窗口，应手动复测，不能把未完成计为通过。用临时 SVG 走「本机文件 → 打开并关联 SVG → 改字 → Ctrl+S → 确认」，再检查同一路径内容。
+- 每次运行会打印逐项结果并留下 `results.json`；所选检查中任何一项失败会返回非零退出码。

@@ -1,3 +1,4 @@
+const {clickLauncher, openDetails} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url');
 const dir=process.argv[2];
@@ -10,6 +11,7 @@ const dir=process.argv[2];
  if(!remote)await page.goto(pathToFileURL(path.join(dir,'index.html')).href); else await page.reload();
  const heading=page.locator('#stage #标题');await heading.waitFor();assert.equal(await heading.textContent(),'光响应相变示意图');
  await page.getByRole('button',{name:'标题',exact:true}).click();await page.getByRole('textbox',{name:'文字',exact:true}).fill('修改后的论文示意图');await page.getByRole('textbox',{name:'文字',exact:true}).press('Tab');assert.equal(await heading.textContent(),'修改后的论文示意图');
+ await openDetails(page, '#ap14-advanced');
  await page.getByLabel('填充颜色',{exact:true}).fill('#b22f66');await page.getByLabel('填充颜色',{exact:true}).press('Tab');assert.equal(await heading.getAttribute('fill'),'#b22f66');
  await page.getByRole('button',{name:'撤销',exact:true}).click();assert.equal(await heading.getAttribute('fill'),'#184d3e');
  await page.getByRole('button',{name:'重做',exact:true}).click();assert.equal(await heading.getAttribute('fill'),'#b22f66');
@@ -21,7 +23,7 @@ const dir=process.argv[2];
   const download=await pending;const target=path.join(os.tmpdir(),'sketchpad-qa.'+type.toLowerCase());await download.saveAs(target);check(fs.readFileSync(target));
  }
  await page.locator('#file').setInputFiles(path.join(dir,'pelican-demo.svg'));await page.locator('#discard-confirm').click();await page.locator('#fidelity-proceed').click();await page.getByText('pelican-demo.svg',{exact:true}).waitFor();assert.ok(await page.locator('#stage path').count()>20);assert.match(await page.locator('#status').textContent(),/^已打开/);
- await page.getByRole('button',{name:'源码 / 粘贴'}).click();assert.match(await page.locator('#code').inputValue(),/<svg/);await page.locator('#cancel').click();
+ await clickLauncher(page, 'source');assert.match(await page.locator('#code').inputValue(),/<svg/);await page.locator('#cancel').click();
  if(!remote){await page.screenshot({path:path.join(os.tmpdir(),'svg-sketchpad-preview.png')})}
  assert.deepEqual(errors,[]);console.log('PASS: text, paint, undo/redo, drag, SVG + PNG exports, original pelican import, source panel');
  }finally{if(!remote)await b.close()}

@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core'), a=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), os=require('node:os'), {pathToFileURL}=require('node:url');
 (async()=>{
  const remote=process.env.SKETCH_CDP, dir=process.argv[2], browser=remote?await chromium.connectOverCDP(remote):await chromium.launch({channel:'msedge',headless:true});
@@ -9,7 +10,7 @@ const {chromium}=require('playwright-core'), a=require('node:assert/strict'), fs
  const settled=()=>p.waitForFunction(()=>document.querySelector('#personal-dialog')?.getAttribute('aria-busy')!=='true');
  const contents=()=>stage.evaluate(n=>n.outerHTML), items=()=>per('list').locator('button');
  await layer('标题').click();const text=p.getByRole('textbox',{name:'文字',exact:true});await text.fill('正在编辑的图稿，不可替换');await text.press('Tab');const before=await contents();
- await per('launcher').click();await settled();
+ await clickLauncher(p, 'personal-launcher');await settled();
  const load=async(name,src)=>per('file').setInputFiles({name,mimeType:'image/svg+xml',buffer:Buffer.from(src)});
  await load('不是图.svg','not an svg');await p.waitForFunction(()=>document.querySelector('#personal-error').textContent.length>0);a.equal(await items().count(),0);
  const backed=fs.readFileSync(path.join(dir,'fixtures','personal-template-demo.svg'),'utf8');
@@ -34,7 +35,7 @@ const {chromium}=require('playwright-core'), a=require('node:assert/strict'), fs
  a.equal(await layer('flow-title').textContent(),'论文标题图层');
  const arrows=stage.locator('path[data-sketch-connector]');a.equal(await arrows.count(),2);
  const geom=await arrows.first().getAttribute('d');await layer('flow-card2').click();await p.keyboard.press('ArrowDown');a.notEqual(await arrows.first().getAttribute('d'),geom);
- await p.reload();await per('launcher').click();await settled();a.equal(await items().count(),2);a.deepEqual(errors,[]);a.deepEqual(net,[]);
+ await p.reload();await clickLauncher(p, 'personal-launcher');await settled();a.equal(await items().count(),2);a.deepEqual(errors,[]);a.deepEqual(net,[]);
  console.log('PASS: backup to shelf; preview and no canvas change; invalid SVG; opt-in static copy; rename + duplicate guard; persistence; editable layer names and linked arrows; offline');
  }finally{if(!remote)await browser.close()}
 })().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)});

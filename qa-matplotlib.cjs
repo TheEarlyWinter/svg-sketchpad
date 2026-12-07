@@ -1,4 +1,5 @@
 'use strict';
+const {clickLauncher} = require('./test-ui.cjs');
 // Run against a built copy with NODE_PATH pointing to the installed playwright-core.
 // Synthetic SVG on purpose; no external-resource probes or user research data involved.
 const a = require('node:assert/strict'), path = require('node:path'), {pathToFileURL} = require('node:url');
@@ -28,7 +29,7 @@ const file = '<?xml version="1.0"?>\n<!-- plot -->\n'+allowedDTD+
     await page.waitForFunction(()=>document.querySelector('#filename').textContent==='mpl-compat.svg');
     const S=page.locator('#stage svg').first();
     a.equal(await page.locator('#fidelity-dialog').isVisible(),false);
-    await page.locator('#fidelity').click();
+    await clickLauncher(page, 'fidelity');
     a.match(await page.locator('#fidelity-title').innerText(),/没有发现影响画面/);
     a.equal(await page.locator('#fidelity-list > li').count(),1);
     a.equal(await page.locator('#fidelity-list > li').getAttribute('data-level'),'info');

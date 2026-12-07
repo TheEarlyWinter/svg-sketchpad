@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 /* SVG Sketchpad science batch: real toolbar, previews, native undo, isolated
    file set with independent XML + ZIP reference checks. */
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs'),os=require('node:os'),{pathToFileURL}=require('node:url');
@@ -24,10 +25,10 @@ try{
   p.setDefaultTimeout(8000);
   const errors=[],network=[];p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/i.test(r.url())&&!r.url().startsWith('http://mygo.localhost/'))network.push(r.url())});
   if(remote)await p.reload();else await p.goto(pathToFileURL(path.join(dir,'index.html')).href);
-  await p.locator('#source').click();await p.locator('#code').fill(svg());await p.locator('#apply').click();a.equal(await p.locator('#dialog').isVisible(),false);
+  await clickLauncher(p, 'source');await p.locator('#code').fill(svg());await p.locator('#apply').click();a.equal(await p.locator('#dialog').isVisible(),false);
   const sb=n=>p.locator('#sb-'+n), getter=()=>p.evaluate(()=>current());
   const initial=await getter();
-  await p.locator('#science-batch').click();await sb('preview').click();a.match(await sb('feedback').innerText(),/至少一种/);
+  await clickLauncher(p, 'science-batch');await sb('preview').click();a.match(await sb('feedback').innerText(),/至少一种/);
   for(const k of ['font','color','grid','term'])await sb(k).check();
   await sb('from').fill('Old');await sb('to').fill('New term');
   await p.locator('#sb-workspace .sb-notes summary').click();await sb('export-rule').click();const rules=JSON.parse(await sb('json').inputValue());a.equal(rules.schema,'svg-sketchpad/science-batch-1');a.equal(rules.font.levels.length,5);
@@ -40,7 +41,7 @@ try{
   const vals=await p.evaluate(()=>{const el=id=>root.querySelector('#'+id);return {term:el('term').textContent,math:el('math').textContent,termFont:el('term').getAttribute('font-size'),group:el('inherit-one').getAttribute('font-size'),fill:el('inherit-one').getAttribute('fill'),x:el('term').getAttribute('x'),y:el('term').getAttribute('y'),boxX:el('box').getAttribute('x'),boxY:el('box').getAttribute('y'),boxFill:el('box').getAttribute('fill'),gray:el('dark').getAttribute('fill'),css:el('span').style.fontSize,span:el('span').firstElementChild.getAttribute('font-size'),pinned:el('pinned').getAttribute('x'),turn:el('turn').getAttribute('cx'),d:el('route').getAttribute('d'),stroke:el('route').getAttribute('stroke')};});
   a.deepEqual(vals,{term:'New term + New term',math:'Old',termFont:null,group:'8',fill:'#4477AA',x:'0.25',y:'2.5',boxX:'4.75',boxY:'5',boxFill:'url(#shade)',gray:'#555',css:'5px',span:'5.25pt',pinned:'2.48',turn:'2.48',d:'M15.22 0L5.35 50',stroke:'rgba(10,20,30,.5)'});
   await p.locator('#undo').click();a.equal(await getter(),initial);await p.locator('#redo').click();a.match(await getter(),/New term/);await p.locator('#undo').click();
-  await p.locator('#science-batch').click();await sb('files-mode').click();
+  await clickLauncher(p, 'science-batch');await sb('files-mode').click();
   const bundle=['图1.svg','图2.svg','图3.svg','图4.svg','图5.svg'].map((name,i)=>({name,mimeType:'image/svg+xml',buffer:Buffer.from(svg('set'+i))}));
   bundle.push({name:'图1.svg',mimeType:'image/svg+xml',buffer:Buffer.from(svg('duplicate'))});
   bundle.push({name:'空.svg',mimeType:'image/svg+xml',buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="9"/></svg>')});

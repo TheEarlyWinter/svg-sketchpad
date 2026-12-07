@@ -1,3 +1,4 @@
+const {clickLauncher, openDetails} = require('./test-ui.cjs');
 /* Offline browser acceptance test for object geometry, history, structure, locks, source and viewport-aware gestures. */
 const {chromium}=require('playwright-core'), assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
@@ -8,8 +9,8 @@ const {chromium}=require('playwright-core'), assert=require('node:assert/strict'
  await p.goto(pathToFileURL(path.join(path.resolve(process.argv[2]||'.'),'index.html')).href);
  const at=i=>p.locator('#'+i), art=at('stage').locator(':scope > svg'), node=i=>art.locator('[id="'+i+'"]'), layer=i=>p.locator('#layers button[data-layer-id="'+i+'"]'),act=(i)=>at('obj-'+i).click();
  const src='<svg xmlns="http://www.w3.org/2000/svg" width="620" height="390" viewBox="0 0 620 390"><defs><linearGradient id="grad"><stop stop-color="#b2e9ca"/></linearGradient></defs><rect id="bg" x="0" y="0" width="620" height="390" fill="#fbfcfa"/><rect id="one" x="70" y="70" width="86" height="49" fill="#32995b"/><rect id="two" x="215" y="88" width="65" height="49" fill="#214855"/><g id="pick" transform="rotate(7 303 112)"><g id="duo"><rect id="seed" x="290" y="50" width="58" height="30" fill="url(#grad)"/><use id="mirror" href="#seed" y="51"/></g></g><g id="target" transform="translate(14 22)"><circle id="dot" cx="418" cy="126" r="33"/></g><g id="styled" fill="#a33" opacity=".5"><rect id="inside" x="40" y="225" width="75" height="32"/></g><path id="path" d="M200 270L290 280L272 320Z" fill="#447b5c"/></svg>';
- async function load(){await at('source').click();await at('code').fill(src);await at('apply').click();await at('dialog').waitFor({state:'hidden'});}
- async function details(i){await at(i).evaluate(e=>e.open=true)}
+ async function load(){await clickLauncher(p, 'source');await at('code').fill(src);await at('apply').click();await at('dialog').waitFor({state:'hidden'});}
+ async function details(i){await openDetails(p, '#'+i)}
  const staticSvg=()=>art.evaluate(x=>{const c=x.cloneNode(true);for(const e of c.querySelectorAll('[data-sketch-select]'))e.removeAttribute('data-sketch-select');return new XMLSerializer().serializeToString(c)});
  async function numeric(k,v){const f=at('obj-'+k);await f.fill(String(v));await f.press('Enter');}
  const close=(x,y,t=.001)=>assert.ok(Math.abs(x-y)<=t,'expected '+x+' ~ '+y);
@@ -44,7 +45,7 @@ const {chromium}=require('playwright-core'), assert=require('node:assert/strict'
  await load();await layer('bg').click();await layer('two').click({modifiers:['Shift']});await act('group');assert.equal(await staticSvg(),orig);
  await layer('path').click();const px=await at('obj-width').inputValue();await numeric('width',Number(px)*2);close(Number(await at('obj-width').inputValue()),Number(px)*2);assert.ok((await node('path').getAttribute('transform')).includes('matrix'));
  // Safe, explicit inherited paint is materialized upon ungroup; opacity compositing refuses with no history entry.
- await at('source').click();await at('code').fill('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380"><g id="paint" fill="#835710" stroke="#123456" style="font-size:20px"><path id="sub" d="M10 15L110 25L115 155Z"/><text id="tx" x="80" y="80" style="font-size:70%">Sample</text></g><g id="groupFX" opacity=".5"><path d="M100 100L50 70L150 150Z"/></g></svg>');await at('apply').click();await at('dialog').waitFor({state:'hidden'});
+ await clickLauncher(p, 'source');await at('code').fill('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 380"><g id="paint" fill="#835710" stroke="#123456" style="font-size:20px"><path id="sub" d="M10 15L110 25L115 155Z"/><text id="tx" x="80" y="80" style="font-size:70%">Sample</text></g><g id="groupFX" opacity=".5"><path d="M100 100L50 70L150 150Z"/></g></svg>');await at('apply').click();await at('dialog').waitFor({state:'hidden'});
  const fills=[await node('sub').evaluate(n=>getComputedStyle(n).fill),await node('tx').evaluate(n=>getComputedStyle(n).fontSize)];await layer('paint').click();await act('ungroup');assert.equal(await node('paint').count(),0);assert.deepEqual([await node('sub').evaluate(n=>getComputedStyle(n).fill),await node('tx').evaluate(n=>getComputedStyle(n).fontSize)],fills);
  await layer('groupFX').click();const beforeFX=await staticSvg();await act('ungroup');assert.equal(await staticSvg(),beforeFX);assert.match(await at('status').textContent(),/透明度|裁剪/);
  assert.deepEqual(errs,[]);console.log('Pass: object geometry / handles / undo / clone / z-order / grouping / lock+eye / DnD / exact source / integrity.');

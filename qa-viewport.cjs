@@ -1,3 +1,4 @@
+const {clickLauncher} = require('./test-ui.cjs');
 // Browser integration: actual cursor-anchored zoom, pan, drag and edit gestures, no server or network.
 const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
@@ -9,7 +10,7 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path
  const id=k=>p.locator('#'+k),shape=k=>p.locator('#stage>svg #'+k),bbox=k=>shape(k).boundingBox();
  const near=(x,y,e=.75)=>a.ok(Math.abs(x-y)<e,JSON.stringify({x,y,e}));
  const src='<svg xmlns="http://www.w3.org/2000/svg" width="490" height="265" viewBox="0 0 490 265"><rect id="one" x="35" y="18" width="61" height="38" fill="teal"/><rect id="other" x="198" y="117" width="78" height="38" fill="orange"/><rect id="guide-target" x="403" y="180" width="29" height="20" fill="navy"/><text id="plain" x="30" y="209" font-size="24"><title>name</title>Plain</text><text id="mixed" x="239" y="225" font-size="23"><tspan id="first" fill="navy">H</tspan><tspan id="sub" baseline-shift="sub" font-size="13">2</tspan><tspan id="last">O</tspan></text><text id="lines" x="330" y="110" font-size="16"><tspan x="330" y="110">upper</tspan><tspan x="330" dy="1.4em">lower</tspan></text></svg>';
- await id('source').click();await id('code').fill(src);await id('apply').click();await id('dialog').waitFor({state:'hidden'}); await id('vp-in').waitFor();
+ await clickLauncher(p, 'source');await id('code').fill(src);await id('apply').click();await id('dialog').waitFor({state:'hidden'}); await id('vp-in').waitFor();
  const snapshot=()=>p.locator('#stage > svg').evaluate(x=>{const copy=x.cloneNode(true);copy.querySelectorAll('[data-sketch-select]').forEach(n=>n.removeAttribute('data-sketch-select'));return copy.outerHTML});
  const original=await snapshot(); let r=await bbox('one'),mx=Math.round(r.x+r.width*.4),my=Math.round(r.y+r.height*.48);
  const unitAt=()=>p.locator('#stage > svg').evaluate((s,[x,y])=>{const p=new DOMPoint(x,y).matrixTransform(s.getScreenCTM().inverse());return[p.x,p.y]},[mx,my]);
@@ -40,7 +41,7 @@ const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path
  await shape('sub').dblclick();const runs=id('vp-editor').locator('input');a.equal(await runs.count(),3);a.equal(await runs.nth(1).evaluate(n=>n===document.activeElement),true);
  await runs.nth(1).fill('3');await id('vp-edit-apply').click();a.equal(await shape('sub').textContent(),'3');a.equal(await shape('sub').getAttribute('baseline-shift'),'sub');a.equal(await shape('first').getAttribute('fill'),'navy');
  await shape('sub').dblclick();await runs.nth(1).fill('4');await runs.nth(1).press('Escape');a.equal(await shape('sub').textContent(),'3');
- await id('source').click();a.doesNotMatch(await id('code').inputValue(),/vp-(?:editor|guide|level|tx|scale)|--vp/);await id('dialog').evaluate(d=>d.close());
+ await clickLauncher(p, 'source');a.doesNotMatch(await id('code').inputValue(),/vp-(?:editor|guide|level|tx|scale)|--vp/);await id('dialog').evaluate(d=>d.close());
  a.deepEqual(errors,[]);a.deepEqual(network,[]);console.log('PASS viewport: pointer anchor, keyboard/fit, space-pan, camera leaves export/undo untouched, drag guides + Alt bypass + undo, plain/positioned multiline, rich subscript edit + cancel, no network.');
  } finally{if(!remote)await b.close()}
 })().then(()=>process.exit(0),e=>{console.error(e);process.exit(1)});

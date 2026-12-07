@@ -1,5 +1,6 @@
 /* Offline v1.3 storage regression. Only a fresh temporary Edge profile and synthetic inputs. */
 'use strict';
+const {clickLauncher} = require('./test-ui.cjs');
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 (async()=>{
  const dir=path.resolve(process.argv[2]||'.'),html=fs.readFileSync(path.join(dir,'index.html'));
@@ -20,14 +21,14 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   await p.goto(home+'/');await p.waitForFunction(()=>!!globalThis.sketchLibrary);
   const check=await p.evaluate(async a=>({row:await sketchLibrary.get('draft',a.draft),templates:(await sketchLibrary.list('template')).rows.length}),legacy);
   assert.equal(check.row.svg,legacy.svg);assert.equal(check.row.rev,legacy.rev);assert.equal(check.templates,1);
-  await p.locator('#drafts').click();await p.locator('.draft-backup').first().waitFor();const backed=p.waitForEvent('download');await p.locator('.draft-backup').first().click();
+  await clickLauncher(p, 'drafts');await p.locator('.draft-backup').first().waitFor();const backed=p.waitForEvent('download');await p.locator('.draft-backup').first().click();
   const backup=await backed;assert.match(backup.suggestedFilename(),/草稿\.svg$/);assert.match(fs.readFileSync(await backup.path(),'utf8'),/old-figure/);
   await p.locator('.draft-restore').first().click();await p.waitForFunction(()=>document.querySelector('#stage svg #old-text')?.textContent==='old-figure');
-  await p.locator('#personal-launcher').click();await settle();assert.equal(await p.locator('.personal-item').count(),1);
+  await clickLauncher(p, 'personal-launcher');await settle();assert.equal(await p.locator('.personal-item').count(),1);
   await p.locator('#personal-delete').click();await p.locator('#personal-delete-confirm').click();await settle();assert.equal(await p.locator('.personal-item').count(),0);
   assert.equal(await p.evaluate(k=>localStorage.getItem(k),oldKey),seed);
   await p.reload();assert.equal((await p.evaluate(async()=>await sketchLibrary.list('template'))).rows.length,0); // no resurrection
-  await p.locator('#personal-launcher').click();await settle();
+  await clickLauncher(p, 'personal-launcher');await settle();
   const makeImage=()=>p.evaluate(()=>{
    const canvas=document.createElement('canvas');canvas.width=500;canvas.height=420;
    const g=canvas.getContext('2d'),b=g.createImageData(canvas.width,canvas.height);
@@ -74,7 +75,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   assert.equal(new Set(edits.map(e=>e.id)).size,2);assert.ok(edits.some(e=>e.id===draft.id));
   const same=await Promise.all([p,peer].map(page=>page.evaluate(async svg=>{try{await sketchLibrary.putTemplate({name:'同名',svg});return true;}catch(e){return false;}},legacy.svg)));assert.deepEqual(same.sort(),[false,true]);await peer.close();
   const limit=await p.evaluate(async()=>{try{await sketchLibrary.putTemplate({name:'过大',svg:'汉'.repeat(1500000)});return false;}catch(e){return /4 MiB/.test(e.message);}});assert.ok(limit);
-  await p.locator('#personal-launcher').click();await settle();
+  await clickLauncher(p, 'personal-launcher');await settle();
   await p.evaluate(()=>{const put=IDBObjectStore.prototype.put;window.endTestQuota=()=>{IDBObjectStore.prototype.put=put;};IDBObjectStore.prototype.put=function(...a){if(this.name==='content')throw new DOMException('synthetic','QuotaExceededError');return put.apply(this,a);};});
   await p.locator('#personal-new').click();await p.locator('#personal-name').fill('空间不足');await p.locator('#personal-save').click();await settle();assert.match(await p.locator('#personal-error').textContent(),/空间不足/);
   await p.evaluate(()=>window.endTestQuota());await p.locator('#personal-close').click();assert.equal(await p.evaluate(k=>localStorage.getItem(k),oldKey),seed);
