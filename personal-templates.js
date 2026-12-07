@@ -96,7 +96,7 @@
    e('import-preview').src=url;e('import-preview').hidden=false;
    e('import-info').textContent='仅保存到模板库，不会打开或替换当前画布。';
    if(out.stripped){
-    const details=[...new Set(out.issues.map(it=>it.name))].slice(0,4).join('、');
+    const details=[...new Set(out.issues.filter(it=>it.kind!=='info').map(it=>it.name))].slice(0,4).join('、');
     e('import-info').textContent='有 '+out.stripped+' 处内容无法保留'+(details?'（例如 '+details+'）':'')+'。下方为静态副本预览，源文件不改动。';
     e('import-warning').hidden=false;e('save').disabled=true;
    }

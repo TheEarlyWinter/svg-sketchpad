@@ -225,7 +225,7 @@
       if (!pickable(r.n)) fail('选择已变化，请重新选择。');
       const m=r.toParent,x=m.a*r.dx+m.c*r.dy,y=m.b*r.dx+m.d*r.dy;
       if (!finite(x,y)) fail('计算位置失败，未移动任何对象。');
-      return tiny(r.dx)&&tiny(r.dy) ? r.tr : 'translate('+fmt(x)+' '+fmt(y)+')'+(r.tr?' '+r.tr:'');
+      return tiny(r.dx)&&tiny(r.dy) ? r.tr : sketchTranslateTransform(r.tr,x,y);
     });
     for (let i=0;i<list.length;i++) {
       const n=list[i].n,v=plan[i]; if(n.getAttribute('transform')===v)continue;

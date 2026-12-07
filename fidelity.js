@@ -75,11 +75,13 @@
   const cleanLabel = (s, max) => String(s == null ? '' : s).replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, max);
   const pack = (issues, total) => {
     const input = Array.isArray(issues) ? issues : [], n = Number(total);
-    const list = input.slice(0, 80).map(i => ({
+    const metadata = input.some(i => i?.kind === 'info' && i?.name === 'metadata');
+    const losses = input.filter(i => i?.kind !== 'info');
+    const list = losses.slice(0, 80).map(i => ({
       kind: cleanLabel(i?.kind, 18), name: cleanLabel(i?.name, 70),
       element: cleanLabel(i?.element, 55), id: cleanLabel(i?.id, 60)
     }));
-    return {list, count: Math.max(input.length, Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0)};
+    return {list, metadata, count: Math.max(losses.length, Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0)};
   };
   let active = pack([], 0), pending = null;
 
@@ -90,7 +92,7 @@
   }
   function render(report, reviewing) {
     const {list: items, count} = report;
-    title.textContent = reviewing ? '有些内容不能原样导入' : (count ? '这张图导入时改了什么？' : '未发现被移除的内容');
+    title.textContent = reviewing ? '有些内容不能原样导入' : (count ? '这张图导入时改了什么？' : (report.metadata ? '没有发现影响画面的兼容问题' : '未发现被移除的内容'));
     summary.textContent = reviewing
       ? '发现 ' + count + ' 处兼容性提示。当前画布还没变；你可以返回，或用适合离线编辑的静态副本继续。'
       : count ? '这是本次导入留下的 ' + count + ' 处兼容性提示，不是你后续的编辑记录。原文件没有被改写。'
@@ -123,8 +125,16 @@
       li.append(heading, make('p', '', effect), details);
       frag.append(li);
     }
+    if (report.metadata) {
+      const li = make('li', 'fidelity-group fidelity-info');
+      li.dataset.category = 'metadata'; li.dataset.level = 'info';
+      li.style.backgroundColor = '#edf5fb'; li.style.borderColor = '#ccdeeb';
+      li.append(make('strong', '', '元数据（可安全丢弃）'),
+        make('p', '', '作者、日期等文件说明不进入编辑副本；不影响图形显示，未计入兼容问题。'));
+      frag.append(li);
+    }
     list.replaceChildren(frag);
-    list.hidden = !items.length;
+    list.hidden = !items.length && !report.metadata;
     const skipped = Math.max(0, count - items.length);
     overflow.hidden = !skipped;
     overflow.textContent = skipped ? '为保持列表简短，只列出前 ' + items.length + ' 处；另有 ' + skipped + ' 处未展开。' : '';

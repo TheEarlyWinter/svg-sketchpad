@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>矢量小画板 1.1</title>
+<title>矢量小画板 1.2</title>
 <style>
 :root{color-scheme:light;--ink:#152d26;--muted:#546b61;--line:#dce6df;--accent:#125c47;--paper:#fcfdfb;font:14px/1.45 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:#eef3ec}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 22px;background:var(--paper);border-bottom:1px solid var(--line);flex-wrap:wrap}h1{font-size:20px;margin:0;font-weight:750}header small{color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:7px}button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #cbdad0;background:white;color:var(--ink);border-radius:8px;padding:8px 12px}button:hover{background:#e9f3eb}button:disabled{opacity:.42;cursor:default}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover{background:#194b3d}main{display:grid;grid-template-columns:215px minmax(230px,1fr) 240px;min-height:0}.panel{background:var(--paper);padding:17px 13px;overflow:auto;max-height:calc(100vh - 110px)}.panel:first-child{border-right:1px solid var(--line)}.inspector{border-left:1px solid var(--line)}h2{font-size:13px;margin:0 0 12px;letter-spacing:.08em}#layers .layer-row{display:flex;gap:2px}#layers .layer-row .twisty{width:28px;flex:none;padding:4px;text-align:center}#layers button{display:block;width:100%;min-width:0;margin:2px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;border-color:transparent;padding-block:6px}#layers button:hover,#layers button[aria-current=true]{background:#e3f3e8;border-color:#c8decd}#board{display:grid;grid-template-rows:auto 1fr;min-width:0;min-height:65vh;background-color:#edf3ea;background-image:radial-gradient(#b9cbbd 1px,transparent 1px);background-size:17px 17px}#board.over{outline:3px solid var(--accent);outline-offset:-4px}.caption{align-self:start;margin:13px 16px;color:var(--muted);font-size:12px}#stage{font:normal 16px/normal serif;color:#000;display:grid;place-items:center;padding:20px;min-width:0;overflow:auto;touch-action:none}#stage > svg{display:block;max-width:100%;max-height:64vh;height:auto;background:white;box-shadow:0 12px 38px #18362a22}#stage svg [data-sketch-select]{outline:2px dashed #168460;outline-offset:3px}#stage svg *{cursor:default}#selected{font-weight:650;overflow-wrap:anywhere}label{display:grid;gap:5px;margin:12px 0;color:var(--muted)}input:not([type=file]),textarea{border:1px solid #cad9cf;border-radius:7px;padding:7px 8px;width:100%;color:var(--ink);background:#fff}textarea{min-height:120px;resize:vertical}footer{padding:10px 18px;background:var(--paper);border-top:1px solid var(--line);color:var(--muted);min-height:40px}dialog{border:1px solid var(--line);border-radius:14px;padding:19px;width:min(680px,92vw);color:var(--ink)}dialog::backdrop{background:#112e24a0}dialog textarea{height:40vh;font-family:monospace}dialog footer{display:flex;justify-content:flex-end;gap:8px;padding:10px 0 0}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #17775c;outline-offset:2px}@media(max-width:750px){main{grid-template-columns:140px 1fr}.inspector{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.panel{max-height:none}#board{min-height:50vh}#stage{padding:8px}#stage > svg{max-height:50vh}}
 .layer-searchbar{display:flex;gap:4px;align-items:stretch;margin:0 0 6px}
@@ -82,7 +82,18 @@ const supported=new Set([...shape,...'svg defs title desc linearGradient radialG
 const css=new Set('fill fill-rule fill-opacity stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray stroke-dashoffset stroke-opacity stroke-miterlimit opacity color font-family font-weight font-size font-style text-anchor dominant-baseline stop-color stop-opacity display visibility paint-order vector-effect'.split(' '));
 const localUrl=/^url\(\s*["']?#[\w.:\-\u0080-\uffff]+["']?\s*\)$/;
 const svgLimit=4*1024*1024;
-const imageData=/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i;
+// A raster data URI may contain XML whitespace in its encoded bytes, not in its MIME/header.
+// Keep the existing raster-only policy and check the base64 alphabet, length and padding.
+function cleanRasterData(value){
+ const h=/^data:image\/(png|jpeg|gif|webp);base64,/i.exec(value);
+ if(!h)return null;
+ const bytes=value.slice(h[0].length).replace(/[\t\r\n ]+/g,'');
+ if(!bytes||/[^A-Za-z0-9+/=]/.test(bytes))return null;
+ const at=bytes.indexOf('=');
+ if(at<0){if(bytes.length%4===1)return null}
+ else if(bytes.length%4!==0||bytes.length-at>2||!/^={1,2}$/.test(bytes.slice(at)))return null;
+ return 'data:image/'+h[1].toLowerCase()+';base64,'+bytes;
+}
 let root,selected=null,drag=null,base='画板.svg',past=[],future=[],removed=0;
 let snapshotAtOpen = null; const xml=new XMLSerializer(); const collapsed=new WeakSet();
 function notify(msg){$('status').textContent=msg}
@@ -95,10 +106,76 @@ const cleanLayerName=value=>Array.from(String(value??'').replace(/[\x00-\x1f\x7f
 const customLayerName=n=>cleanLayerName(n.getAttribute('data-sketch-label'));
 const explicitLayerName=n=>customLayerName(n)||cleanLayerName(n.getAttribute('data-sketch-label-default'));
 
+// Only this literal public identifier and W3C system identifier are inert compatibility
+// markers. Remove the complete declaration before any DOMParser ever sees it. No DTD
+// loader, entity expansion, blanket prolog stripping or network fallback.
+const mplSvgDTD=/^<!DOCTYPE[ \t\r\n]+svg[ \t\r\n]+PUBLIC[ \t\r\n]+(["'])-\/\/W3C\/\/DTD SVG 1\.1\/\/EN\1[ \t\r\n]+(["'])http:\/\/www\.w3\.org\/Graphics\/SVG\/1\.1\/DTD\/svg11\.dtd\2[ \t\r\n]*>/;
+function normalizeSvgProlog(source){
+ const fail=()=>{throw Error('仅支持标准 SVG 1.1 声明，不支持其他文档类型或实体定义。')};
+ if(/<!ENTITY/i.test(source))fail();
+ if(!/<!DOCTYPE/i.test(source))return source;
+ let i=source.charCodeAt(0)===0xfeff?1:0;
+ // Consume prolog whitespace, comments and processing instructions, never markup.
+ for(;;){
+  while(i<source.length&&/[ \t\r\n]/.test(source[i]))i++;
+  if(source.startsWith('<!--',i)){const e=source.indexOf('-->',i+4);if(e<0)fail();i=e+3;continue}
+  if(source.startsWith('<?',i)){const e=source.indexOf('?>',i+2);if(e<0)fail();i=e+2;continue}
+  break;
+ }
+ const m=mplSvgDTD.exec(source.slice(i));if(!m)fail();
+ const out=source.slice(0,i)+source.slice(i+m[0].length);
+ if(/<!DOCTYPE|<!ENTITY/i.test(out))fail();
+ return out;
+}
+// Recognize only one universal rule and finite line-cap/join keywords. Do not
+// mount the source stylesheet in the editor or accept other selectors, at-rules,
+// CSS functions or !important. Inline styles must stay stronger than this rule.
+function plotStrokeDefaults(el){
+ if(el.childElementCount||el.attributes.length>1||[...el.attributes].some(a=>a.name!=='type'||a.value.trim().toLowerCase()!=='text/css'))return null;
+ const raw=el.textContent.trim();if(raw.length>180)return null;
+ const m=/^\*\s*\{\s*([^{}]+)\s*\}$/.exec(raw);if(!m)return null;
+ const pairs=new Map();
+ for(const part of m[1].split(';')){
+  if(!part.trim())continue;
+  const d=/^\s*stroke-(linecap|linejoin)\s*:\s*([a-z-]+)\s*$/i.exec(part);if(!d)return null;
+  const k=d[1].toLowerCase(),v=d[2].toLowerCase();
+  if(!(k==='linecap'?['butt','round','square']:['miter','round','bevel']).includes(v))return null;
+  pairs.set('stroke-'+k,v);
+ }
+ return pairs.size?pairs:null;
+}
+function labelPlotComments(r){
+ const doc=r.ownerDocument, walker=doc.createTreeWalker(r,128), comments=[];
+ for(let c=walker.nextNode();c;c=walker.nextNode())comments.push(c);
+ for(const c of comments){
+  const g=c.parentElement, raw=c.data.trim();
+  if(g?.namespaceURI===NS&&g.localName==='g'&&/^text_\d+$/.test(g.id)&&raw&&raw.length<=512&&!/[<>]/.test(raw)){
+   let after=c.nextSibling;while(after?.nodeType===3&&!after.textContent.trim())after=after.nextSibling;
+   if(after?.namespaceURI===NS&&(after.localName==='g'||after.localName==='text')){
+    const targets=after.localName==='text'?[after]:[...after.children].filter(n=>n.namespaceURI===NS&&n.localName==='text');
+    // A path-based Matplotlib label may name its wrapper, never claim that a path is editable text.
+    const outlines=!targets.length&&after.querySelector('use')&&[...after.children].every(n=>['defs','path','use','g'].includes(n.localName));
+    const name=cleanLayerName(raw);
+    if(name&&(targets.length===1||outlines)){
+     for(const node of [g,...targets])if(!explicitLayerName(node))node.setAttribute('data-sketch-label-default',name);
+    }
+   }
+  }
+  c.remove();
+ }
+}
+// Older Matplotlib versions can emit font shorthand. Allow only literal fonts
+// with a real numeric size and whitelisted characters, then let CSSOM validate
+// grammar in a detached declaration. Preserve its resets and cascade ordering.
+function cleanPlotFont(value){
+ if(!value||value.length>2048||!/^[\p{L}\p{M}\p{N} '"%,.\-]+$/u.test(value))return '';
+ const style=document.createElement('span').style;style.font=value;
+ return /^(?:\d+\.?\d*|\.\d+)(?:px|pt|em|rem|%)$/i.test(style.fontSize)&&style.fontFamily?style.font:'';
+}
 
 function cleaned(input){
  if(input.length>svgLimit)throw Error('文件过大，第一版支持 4 MiB 以内的 SVG。');
- if(/<!DOCTYPE|<!ENTITY/i.test(input))throw Error('不支持外部文档类型或实体定义。');
+ input=normalizeSvgProlog(input);
   let doc=new DOMParser().parseFromString(input,'image/svg+xml');
  if(doc.documentElement.localName==='svg'&&!doc.documentElement.namespaceURI){
   input=input.replace(/^(\s*(?:<\?xml[\s\S]*?\?>\s*)?(?:<!--[\s\S]*?-->\s*)*)<svg(?=\s|>)/i,'$1<svg xmlns="'+NS+'"');
@@ -107,9 +184,15 @@ function cleaned(input){
  const r=doc.documentElement;
  if(r.localName!=='svg'||r.namespaceURI!==NS||doc.querySelector('parsererror'))throw Error('需要格式正确、带 xmlns 的完整 SVG，不是 HTML。');
  const nodes=[r,...r.querySelectorAll('*')]; if(nodes.length>3500)throw Error('图层太多，第一版最多读取 3500 个元素。');
- let stripped=0;const issues=[];
+ let stripped=0,metadata=false;const issues=[],strokeDefaults=new Map();
  const issue=(kind,name,node)=>{stripped++;if(issues.length<100)issues.push({kind,name,element:node.localName,id:node.getAttribute('id')||''})};
  for(const pi of doc.childNodes){if(pi.nodeType===7&&pi.target==='xml-stylesheet')issue('style','xml-stylesheet',r)} for(const n of nodes){
+  if(!r.contains(n))continue;
+  if(n.namespaceURI===NS&&n.localName==='metadata'){metadata=true;n.remove();continue}
+  if(n.namespaceURI===NS&&n.localName==='style'&&(n.parentElement===r||(n.parentElement?.namespaceURI===NS&&n.parentElement?.localName==='defs'))){
+   const defaults=plotStrokeDefaults(n);
+   if(defaults){for(const [p,v] of defaults)strokeDefaults.set(p,v);n.remove();continue}
+  }
   if(n.namespaceURI!==NS||!supported.has(n.localName)){issue('element',n.localName,n);n.remove();continue}
   for(const a of [...n.attributes]){
    const k=a.localName.toLowerCase(), v=a.value.trim();
@@ -117,7 +200,10 @@ function cleaned(input){
    if(k.startsWith('on')||k==='base'||k==='data-sketch-select'){reject();continue}
    if((k==='data-sketch-label'||k==='data-sketch-label-default')&&!a.namespaceURI){const name=cleanLayerName(v);if(name)n.setAttribute(a.name,name);else n.removeAttributeNode(a);continue}
    if(k==='href'){
-    if(!/^#[\w.:\-\u0080-\uffff]+$/.test(v)&&!(n.localName==='image'&&imageData.test(v)))reject();
+    if(!/^#[\w.:\-\u0080-\uffff]+$/.test(v)){
+     const data=n.localName==='image'?cleanRasterData(v):null;
+     if(data)a.value=data;else reject();
+    }
     continue;
    }
    if(k==='style'){
@@ -125,6 +211,7 @@ function cleaned(input){
     for(const raw of v.split(';')){
      if(!raw.trim())continue;
      const cut=raw.indexOf(':'),p=cut<0?raw.trim():raw.slice(0,cut).trim(),val=cut<0?'':raw.slice(cut+1).trim();
+     if(p.toLowerCase()==='font'){const font=cleanPlotFont(val);if(font)kept.push('font:'+font);else issue('style','font',n);continue}
      if(!val||!css.has(p.toLowerCase())||/[\\@{}<>]/.test(val)||(/url\s*\(/i.test(val)&&!localUrl.test(val))){issue('style',p.slice(0,80)||'style',n);continue}
      kept.push(p+':'+val);
     }
@@ -132,6 +219,13 @@ function cleaned(input){
    }else if((/url\s*\(/i.test(v)&&!localUrl.test(v))||k==='src'||(/[\\@{}]/.test(v)&&['filter','clip-path','mask','marker','marker-start','marker-mid','marker-end','fill','stroke','cursor'].includes(k))){reject()}
   }
  }
+ if(metadata)issues.push({kind:'info',name:'metadata',element:'metadata',id:''});
+ if(strokeDefaults.size){
+  // The universal rule outranks presentation attributes, but does not override
+  // inline style. Materialize the winning declaration as a presentation attribute.
+  for(const n of [r,...r.querySelectorAll('*')])for(const [p,v] of strokeDefaults)n.setAttribute(p,v);
+ }
+ labelPlotComments(r);
  if(!r.hasAttribute('viewBox')){
   const w=svgIntrinsicLength(r.getAttribute('width')),h=svgIntrinsicLength(r.getAttribute('height'));
   if(w>0&&h>0)r.setAttribute('viewBox','0 0 '+w+' '+h);
@@ -147,7 +241,7 @@ function install(src,name,record=false,prepared=null){
  selected=null;globalThis.sketchSyncConnectors?.();if(!record)snapshotAtOpen=current();refresh();globalThis.sketchFidelityReport?.(out.issues,out.stripped);if(record)globalThis.sketchDraftChanged?.();else globalThis.sketchDraftOpened?.();
  notify(removed?'已打开。为安全或兼容性忽略了 '+removed+' 处动态内容或属性。':'已打开。选择物件就能修改。');
 }
-function snap(before){globalThis.sketchSyncConnectors?.();if(before!==current()){past.push(before);if(past.length>60)past.shift();future=[];globalThis.sketchDraftChanged?.()}buttons()}
+function snap(before){globalThis.sketchSyncConnectors?.();if(before!==current()){past.push(before);if(past.length>60)past.shift();future=[];globalThis.sketchDraftChanged?.();globalThis.sketchTextTools?.changed()}buttons()}
 function buttons(){$('undo').disabled=!past.length;$('redo').disabled=!future.length}
 function travel(from,to){drag=null;globalThis.sketchDrawingCancel?.();if(!from.length)return;globalThis.sketchLayoutReset?.();globalThis.sketchConnectorReset?.();const entry=from.pop();to.push(current());root=cleaned(entry).r;$('stage').replaceChildren(root);selected=null;globalThis.sketchSyncConnectors?.();refresh();globalThis.sketchDraftChanged?.();notify('已'+(to===future?'撤销':'重做'))}
 function label(n){return explicitLayerName(n)||n.id||n.querySelector(':scope > title')?.textContent||({g:'分组',text:'文字',tspan:'文字片段',path:'路径',rect:'矩形',line:'线条',circle:'圆',ellipse:'椭圆',image:'图片',polygon:'多边形',polyline:'折线',use:'引用'}[n.localName]||n.localName)}
@@ -217,6 +311,7 @@ function removeSelected(){
 }
 function fields(){
  const p=$('fields');p.replaceChildren();
+ globalThis.sketchTextTools?.selection();
  $('selected').textContent=selected?label(selected):'请先选一个元素';
  if(!selected){p.textContent='可在图层中选整组，也可在画布上直接点形状。';return}
  const node=selected;
@@ -246,8 +341,9 @@ function fields(){
  };
 
 
- const simpleText=(node.localName==='text'||node.localName==='tspan')&&!node.children.length;
- if(simpleText)field('文字',node.textContent,(_,v)=>{node.textContent=v;return true});
+ const simpleText=(node.localName==='text'||node.localName==='tspan')&&Array.from(node.children).every(c=>c.localName==='title'||c.localName==='desc');
+ if(simpleText)field('文字',Array.from(node.childNodes).filter(c=>c.nodeType===3||c.nodeType===4).map(c=>c.textContent).join(''),(_,v)=>{const meta=Array.from(node.children);node.replaceChildren(...meta,document.createTextNode(v));return true});
+ globalThis.sketchTextTools?.fields(node,p);
  if(node.localName==='text'||node.localName==='tspan')field('字号',node.style.fontSize.replace(/px$/,'')||node.getAttribute('font-size')||'',v=>setAttr(node,'font-size',v,/^\d+(?:\.\d+)?$/),'number');
  const paint=/^(?:none|transparent|currentColor|#[a-f\d]{3,8}|[a-z]+|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%+-]+\))$/i;
  field('填充颜色',node.style.fill||node.getAttribute('fill'),v=>setAttr(node,'fill',v,paint));
@@ -257,12 +353,39 @@ function fields(){
  const help=document.createElement('small');help.textContent='颜色可填 #125c47 或 none。清空属性可恢复继承。方向键移动，按住 Shift 加速。';p.append(help);
 }
 function setAttr(n,k,v,re){if(v&&!re.test(v))return false;n.style.removeProperty(k);if(!n.getAttribute('style'))n.removeAttribute('style');if(v)n.setAttribute(k,v);else n.removeAttribute(k);return true}
-function move(n,dx,dy,t){n.setAttribute('transform','translate('+Number(dx.toFixed(3))+' '+Number(dy.toFixed(3))+')'+(t?' '+t:''))}
+// Prepending T(dx,dy) changes only the translation of the existing matrix,
+// in PARENT space. Never accumulate an ever-growing list across drags.
+function sketchTranslateTransform(source,dx,dy){
+ if(!Number.isFinite(dx)||!Number.isFinite(dy))throw Error('位移必须是有限数值。');
+ if(dx===0&&dy===0)return source;
+ const s=(source||'').trim(), fmt=n=>String(Number(n.toPrecision(15)));
+ const translate=(x,y)=>'translate('+fmt(x)+' '+fmt(y)+')';
+ if(!s)return translate(dx,dy);
+ // Read our own compact forms as doubles, without repeated SVG float32 round trips.
+ const simple=/^(matrix|translate)\(\s*([^()]*)\s*\)$/.exec(s);
+ let v;
+ if(simple){const nums=simple[2].trim().split(/(?:\s*,\s*|\s+)/).map(Number);
+  if(nums.every(Number.isFinite)){
+   if(simple[1]==='translate'&&(nums.length===1||nums.length===2))return translate(nums[0]+dx,(nums[1]||0)+dy);
+   if(simple[1]==='matrix'&&nums.length===6)v=nums;
+  }
+ }
+ if(!v){
+  const probe=document.createElementNS(NS,'g');probe.setAttribute('transform',s);
+  const list=probe.transform.baseVal, item=list.consolidate();
+  if(!item)return translate(dx,dy); // An invalid list had no visible transform.
+  const m=item.matrix;v=[m.a,m.b,m.c,m.d,m.e,m.f];
+ }
+ v[4]+=dx;v[5]+=dy;if(!v.every(Number.isFinite))throw Error('此坐标变换无法表示。');
+ return 'matrix('+v.map(fmt).join(' ')+')';
+}
+function move(n,dx,dy,t){const v=sketchTranslateTransform(t,dx,dy);if(v===null||v===undefined)n.removeAttribute('transform');else n.setAttribute('transform',v)}
 function local(n,x,y){return new DOMPoint(x,y).matrixTransform(n.parentElement.getScreenCTM().inverse())}
 $('stage').addEventListener('pointerdown',e=>{
  if(e.button!==0||globalThis.sketchLayoutBeforePointer?.(e))return;
  let n=e.target.closest('g,path,rect,circle,ellipse,line,polyline,polygon,text,tspan,use,image');
  if(!n||!root.contains(n)){select(null);return}
+ if(n.localName==='tspan'&&!e.altKey)n=n.closest('text')||n;
  if(selected?.localName==='g'&&selected.contains(n)&&!e.altKey)n=selected;
  select(n);if(globalThis.sketchIsConnector?.(n))return;
  try{drag={n,start:local(n,e.clientX,e.clientY),origin:[e.clientX,e.clientY],state:current(),tr:n.getAttribute('transform'),id:e.pointerId,moved:false};$('stage').setPointerCapture(e.pointerId);e.preventDefault()}catch{drag=null}

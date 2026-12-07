@@ -187,7 +187,7 @@
             Math.abs(a)<=10000 && Number(a.toFixed(3))===a))
           fail('move 请写成 [dx,dy]：两个 -10000 至 10000 的数字，最多三位小数。');
         if (v[0] === 0 && v[1] === 0) continue;
-        from = n.getAttribute('transform'); to = 'translate(' + v.join(' ') + ')' + (from ? ' ' + from : '');
+        from = n.getAttribute('transform'); to = sketchTranslateTransform(from,v[0],v[1]);
       } else {
         if (k === 'stroke-width') {
           if (typeof v !== 'number' || !Number.isFinite(v) || v<0 || v>1000)

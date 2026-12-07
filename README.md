@@ -1,6 +1,6 @@
-# 矢量小画板 1.1
+# 矢量小画板 1.2
 
-Windows 双击 `SVG-Sketchpad-v11.exe`，也可离线用 Edge 或 Chrome 打开 `index.html`。旧版单独保留。
+Windows 双击 `SVG-Sketchpad-v12.exe`，也可离线用 Edge 或 Chrome 打开 `index.html`。旧版单独保留。
 
 ## 用模板出图
 
@@ -34,3 +34,5 @@ PowerShell 运行 `.\build.ps1`（Go 1.27.3 / MyGo 0.11.1）。加 `-HtmlOnly` �
 
 
 
+
+[1.2 科研 SVG 验收与构建说明](V1.2.md)

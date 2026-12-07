@@ -116,18 +116,36 @@ async function diagram(b, name, width, height, options={}) {
   const {ctx,page}=await contextPage(b);
   try {
     const file=options.fixture?fixture(name):path.join(dir,name), source=fs.readFileSync(file,'utf8');
+    let reference=source;
     await page.locator('#file').setInputFiles(file);
+    if(options.staticMotion){
+      const modal=page.locator('#fidelity-dialog');await modal.waitFor({state:'visible'});
+      const count=options.staticMotion;
+      assert.match(await page.locator('#fidelity-summary').innerText(),new RegExp(count+' 处'));
+      const groups=await page.locator('#fidelity-list > li').evaluateAll(items=>items.map(x=>x.dataset.category));
+      assert.deepEqual(groups,['motion']);
+      reference=await page.evaluate(({source,count})=>{
+        const doc=new DOMParser().parseFromString(source,'image/svg+xml');
+        const motions=doc.querySelectorAll('animate,animateTransform');
+        if(motions.length!==count)throw Error('Unexpected animation count in original pelican fixture.');
+        for(const m of motions)m.remove();
+        return new XMLSerializer().serializeToString(doc.documentElement);
+      },{source,count});
+      await page.locator('#fidelity-proceed').click();
+    }
     await page.waitForFunction(n=>document.getElementById('filename').textContent===n,name);
     const stage=page.locator('#stage > svg');
     assert.equal(await page.locator('#fidelity-dialog').isVisible(),false,name);
-    assert.doesNotMatch(await page.locator('header #fidelity').innerText(),/\d/);
+    const badge=await page.locator('header #fidelity').innerText();
+    if(options.staticMotion){assert.match(badge,new RegExp(String(options.staticMotion)));assert.equal(await stage.locator('animate,animateTransform').count(),0)}
+    else assert.doesNotMatch(badge,/\d/);
     const geometry=await stage.boundingBox();
     assert.ok(geometry.width>0&&geometry.height>0);
     const saved=path.join(tmp,name), png=path.join(tmp,name+'.png');
     await download(page,'save',saved); await download(page,'png',png);
     const bytes=fs.readFileSync(png);
     assert.equal(bytes.readUInt32BE(16),width,name+' PNG width'); assert.equal(bytes.readUInt32BE(20),height,name+' PNG height');
-    const result=await compareImages(page,source,fs.readFileSync(saved,'utf8'),bytes.toString('base64'),width,height);
+    const result=await compareImages(page,reference,fs.readFileSync(saved,'utf8'),bytes.toString('base64'),width,height);
     assert.ok(result.nonempty>50);
     if(options.alpha) {assert.deepEqual(result.corners,[0,0]);assert.ok(result.transparent>width*height*.5);}
     // SVG drawn by Chromium's software canvas and a PNG exported by a GPU-backed canvas
@@ -162,7 +180,7 @@ async function diagram(b, name, width, height, options={}) {
     await review(b);
     await diagram(b,'fidelity-science.svg',1440,600,{fixture:true,science:true});
     await diagram(b,'fidelity-transparent.svg',456,264,{fixture:true,alpha:true});
-    await diagram(b,'pelican-demo.svg',1760,1060);
+    await diagram(b,'pelican-demo.svg',1760,1060,{staticMotion:7});
     await diagram(b,'linked-flowchart-demo.svg',1800,1040,{linked:true});
     assert.deepEqual(errors,[]); assert.deepEqual(network,[]);
     console.log('PASS zero external requests / uncaught errors. Browser artifacts: '+tmp);
