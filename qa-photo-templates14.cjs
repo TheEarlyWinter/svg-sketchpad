@@ -1,0 +1,46 @@
+'use strict';
+const {chromium}=require('playwright-core'),a=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true});
+ try{
+  const p=await b.newPage({viewport:{width:1440,height:980}});p.setDefaultTimeout(8500);const fails=[],net=[];
+  p.on('pageerror',e=>fails.push(String(e)));p.on('request',q=>{if(/^https?:/.test(q.url()))net.push(q.url())});
+  await p.addInitScript(()=>{try{localStorage.setItem('sketch14.advancedPinned','1')}catch{}});
+  await p.goto(pathToFileURL(path.join(process.argv[2]||'.','index.html')).href);
+  const by=x=>p.locator('#'+x),svg=()=>p.evaluate(()=>current());
+  await by('templates').click();const initial=await svg();
+  for(let i=0;i<3;i++)await by('template-grow-plus').click();
+  a.equal(await p.locator('[data-template-field="step6"]').count(),1);
+  await p.locator('[data-template-field="step6"]').fill('确认测量');
+  await by('template-grow-minus').click();await by('template-grow-plus').click();
+  a.equal(await p.locator('[data-template-field="step6"]').inputValue(),'确认测量');
+  await p.waitForFunction(()=>document.querySelector('#template-preview').naturalWidth>0);
+  a.equal(await svg(),initial);await by('template-create').click();await by('templates-dialog').waitFor({state:'hidden'});
+  a.equal(await p.locator('#stage>svg [data-sketch-node]').count(),6);
+  a.equal(await p.locator('#stage>svg [data-sketch-connector="1"]').count(),5);
+  a.equal(await by('flow-step6').textContent(),'确认测量');
+  await by('templates').click();await by('template-compare').check();await by('template-grow-plus').click();await by('template-grow-plus').click();
+  await p.locator('[data-template-field="group4Title"]').fill('对照组 D');
+  if(await by('template-warning').isVisible())await by('template-confirm').check();
+  await by('template-create').click();await by('templates-dialog').waitFor({state:'hidden'});
+  a.equal(await by('compare-group4Title').textContent(),'对照组 D');
+  const before=await svg();await by('photo14-open').click();
+  const encode=fmt=>p.evaluate(fmt=>{const c=document.createElement('canvas');c.width=240;c.height=160;const x=c.getContext('2d');x.fillStyle='#274b5a';x.fillRect(0,0,240,160);x.fillStyle='#acca9b';x.fillRect(90,45,85,69);return c.toDataURL(fmt).split(',')[1]},fmt);
+  const jpg=Buffer.from(await encode('image/jpeg'),'base64');
+  await by('photo14-file').setInputFiles({name:'sample.jpg',mimeType:'image/jpeg',buffer:jpg});
+  await p.waitForFunction(()=>!document.querySelector('#photo14-apply').disabled);
+  await by('photo14-file').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from(await encode('image/png'),'base64')});
+  await p.waitForFunction(()=>!document.querySelector('#photo14-apply').disabled);
+  await by('photo14-scale').check();await by('photo14-inset').check();await by('photo14-apply').click();
+  a.equal(await by('photo14-dialog').isVisible(),true);a.equal(await svg(),before);
+  await by('photo14-pixels').fill('100');await by('photo14-micro').fill('10');await by('photo14-length').fill('5');
+  const outline=by('photo14-crop-mark');a.equal(await outline.isVisible(),true);await by('photo14-apply').click();
+  const patched=await svg();
+  a.match(patched,/data:image\/png;base64/);a.match(patched,/10|5 μm/);
+  const q=await p.evaluate(()=>{const source=root.querySelector('image[data-sketch-locked="1"]'),scale=root.querySelector('g[id$="-scale"] line'),inset=root.querySelector('g[id$="-zoom"] use');return{width:+source.getAttribute('width'),bar:+scale.getAttribute('x2')-+scale.getAttribute('x1'),valid:inset.getAttribute('href')==='#'+source.id,roundTrip:cleaned(current()).stripped}});
+  a.ok(Math.abs(q.bar/q.width-50/240)<1e-4);a.equal(q.valid,true);a.equal(q.roundTrip,0);
+  await by('undo').click();a.equal(await svg(),before);
+  a.deepEqual(net,[]);a.deepEqual(fails,[]);
+  console.log('PASS: editable 6-step growth with 5 native links, growing comparison conditions, original canvas left until create, local JPEG and PNG, calibrated SVG scale, clipped/photo-reference inset, locked base, one-step undo.');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

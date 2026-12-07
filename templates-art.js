@@ -165,8 +165,8 @@
     nativeArrow(svg,'flow-link23','sn-2','sn-3',xs[1]+w,xs[2],y+h/2);
     return svg;
   }
-  function comparePanel(svg,key,letter,x,t,title,description) {
-    const id='compare-'+key,g=group(svg,id+'Panel'),y=211,w=556,h=370;
+  function comparePanel(svg,key,letter,x,t,title,description,y=211) {
+    const id='compare-'+key,g=group(svg,id+'Panel'),w=556,h=370;
     rect(g,id+'-box',x,y,w,h,20,PAPER,t.border,2);
     rect(g,id+'-tag',x+28,y+24,46,46,12,t.light);
     textAt(g,id+'-letter',letter,x+51,y+56,27,700,t.ink,{font:LATIN,anchor:'middle'});
@@ -226,16 +226,77 @@
   }
 
 
-  function render(id,values={}) {
+  // Keep the original 3-step / 2-condition rendering unchanged for the default count.
+  const clampCount=(id,size)=>Number.isInteger(size)?Math.max(2,Math.min(id==='flow'?8:6,size)):(id==='flow'?3:2);
+  function growFields(id,count) {
+    const m=list.find(x=>x.id===id);if(!m)throw Error('不存在这个科研图模板。');
+    count=clampCount(id,count);
+    const result=m.fields.slice(0,1+(id==='flow'?Math.min(3,count):2)*2);
+    if(id==='flow')for(let q=4;q<=count;q++)result.push(field('step'+q,'步骤 '+q,'步骤 '+q,14),field('detail'+q,'步骤 '+q+' 说明','填写步骤 '+q+' 的条件与操作',28));
+    else for(let q=3;q<=count;q++)result.push(field('group'+q+'Title','条件 '+q,'条件 '+String.fromCharCode(64+q),20),field('group'+q+'Detail','条件 '+q+' 说明','填写这一条件的观察要点',36));
+    return result;
+  }
+  function expandedFrame(id,title,height) {
+    const flowMode=id==='flow';
+    const svg=frame(id,flowMode?'研究流程':'机制对照',flowMode?'EXPERIMENTAL WORKFLOW':'CONDITION COMPARISON',title,flowMode?'箭头表示步骤顺序。':'各组使用相同观察口径。','方法示意 · 非实测结果');
+    svg.setAttribute('height',height);svg.setAttribute('viewBox','0 0 1280 '+height);
+    svg.firstElementChild.setAttribute('height',height);
+    svg.querySelector('#'+id+'-legend').setAttribute('transform','translate(0 '+(height-720)+')');
+    return svg;
+  }
+  function growingFlow(v,count){
+    const cols=count===2?2:3,rows=Math.ceil(count/cols),w=cols===2?528:344,gap=cols===2?92:60,h=252,stride=356;
+    const svg=expandedFrame('flow',v.title,612+(rows-1)*stride);
+    const positions=[];
+    for(let i=0;i<count;i++){
+      const row=Math.floor(i/cols),k=i%cols,col=row%2?cols-1-k:k,x=64+col*(w+gap),y=220+row*stride;
+      positions.push({x,y});
+      const n=i+1,id='flow-card'+n,t=tones[i%tones.length];
+      const g=group(svg,id,{'data-sketch-node':'sn-'+n,'data-sketch-label-default':cleanLayerName('步骤 '+n+'：'+v['step'+n])});
+      rect(g,id+'-box',x,y,w,h,18,t.bg,t.border,2);
+      flowIcon(g,id+'-icon',i%3+1,x+22,y+17,t);
+      textAt(g,id+'-number',String(n).padStart(2,'0'),x+w-26,y+53,26,600,t.ink,{font:LATIN,anchor:'end'});
+      fitted(g,'flow-step'+n,v['step'+n],x+22,y+139,34,700,INK,w-48);
+      line(g,id+'-rule',x+22,y+161,x+w-22,y+161,t.border,1.5);
+      detail(g,'flow-detail'+n,v['detail'+n],x+22,y+205,21,w-48);
+    }
+    for(let i=0;i<positions.length-1;i++){
+      const a=positions[i],b=positions[i+1],id='flow-link-'+(i+1)+'-'+(i+2);
+      const vertical=a.y!==b.y,forward=b.x>a.x;
+      const x1=vertical?a.x+w/2:forward?a.x+w:a.x, x2=vertical?b.x+w/2:forward?b.x:b.x+w;
+      const y1=vertical?a.y+h:a.y+h/2, y2=vertical?b.y:b.y+h/2;
+      const d=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/d,uy=(y2-y1)/d;
+      const coordinates=[[0,3],[d-18,3],[d-18,8],[d,0],[d-18,-8],[d-18,-3],[0,-3]];
+      make(svg,'path',{id,'data-sketch-connector':'1','data-sketch-from':'sn-'+(i+1),'data-sketch-to':'sn-'+(i+2),
+        'data-sketch-label-default':'步骤 '+(i+1)+' → '+(i+2),fill:'#517985',stroke:'none',
+        d:coordinates.map(([length,width],k)=>(k?'L':'M')+(x1+length*ux-width*uy)+' '+(y1+length*uy+width*ux)).join('')+'Z'});
+    }
+    return svg;
+  }
+  function growingCompare(v,count){
+    const stride=428, svg=expandedFrame('compare',v.title,720+(Math.ceil(count/2)-1)*stride);
+    comparePanel(svg,'left','A',64,tones[0],v.leftTitle,v.leftDetail,211);
+    comparePanel(svg,'right','B',660,tones[2],v.rightTitle,v.rightDetail,211);
+    for(let n=3;n<=count;n++){
+      const key='group'+n,col=(n-1)%2,row=Math.floor((n-1)/2);
+      comparePanel(svg,key,String.fromCharCode(64+n),col?660:64,tones[(n-1)%tones.length],v[key+'Title'],v[key+'Detail'],211+row*stride);
+      svg.querySelector('#compare-'+key+'Panel').setAttribute('data-sketch-label-default',cleanLayerName('条件 '+n+'：'+v[key+'Title']));
+    }
+    return svg;
+  }
+
+  function render(id,values={},size) {
     const model=list.find(t=>t.id===id);
     if(!model)throw Error('不存在这个科研图模板。');
     const v=Object.create(null);
-    for(const f of model.fields){
+    const count=clampCount(id,size);
+    for(const f of growFields(id,count)){
       const raw=values&&Object.prototype.hasOwnProperty.call(values,f.key)?values[f.key]:undefined;
       v[f.key]=cleanText(typeof raw==='string'?raw:f.value,f.maxLength);
     }
-    return new XMLSerializer().serializeToString(tagLayers(id==='flow'?flow(v):compare(v),id,v));
+    const art=id==='flow'?(count===3?flow(v):growingFlow(v,count)):(count===2?compare(v):growingCompare(v,count));
+    return new XMLSerializer().serializeToString(tagLayers(art,id,v));
   }
-  globalThis.sketchTemplates=Object.freeze({list,render});
+  globalThis.sketchTemplates=Object.freeze({list,render,growFields});
 })();
 

@@ -89,7 +89,7 @@
     return 's1-' + nonce;
   }
   function fresh() {
-    return !!session && root === session.root && selected === session.node &&
+    return !!session && root === session.root && selected === session.node && !globalThis.sketchObjectIsLocked?.(session.node) &&
       root.contains(selected) && pathOf(selected,root) === session.path && current() === session.before;
   }
   function requireFresh() {
@@ -117,7 +117,7 @@
   }
   function showError(e) { clearPreview(); error.textContent = e.message || '修改单无效。'; }
   trigger.addEventListener('click', () => {
-    if (!selected || !root || selected === root || !root.contains(selected)) {
+    if (!selected || !root || selected === root || !root.contains(selected) || globalThis.sketchObjectIsLocked?.(selected)) {
       notify('请先在画布或图层中点选要修改的一件物体，再打开 Agent 修改单。');
       return;
     }

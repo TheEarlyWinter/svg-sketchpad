@@ -1,0 +1,24 @@
+/* View-only controls and HTML overlays. Never serialized into the drawing. */
+#stage{overflow:hidden;position:relative}
+#stage>svg{transform-origin:0 0;translate:var(--vp-tx,0px) var(--vp-ty,0px);scale:var(--vp-scale,1)}
+#stage.vp-ready-pan,#stage.vp-ready-pan *{cursor:grab!important}
+#stage.vp-panning,#stage.vp-panning *{cursor:grabbing!important;user-select:none}
+.vp-tools{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:5px;font:12px/1.25 "Segoe UI","Microsoft YaHei",sans-serif}
+.vp-tools button{padding:4px 7px;line-height:1.25}
+#vp-out,#vp-in{min-width:26px;font-size:14px}
+.vp-level{font-variant-numeric:tabular-nums;text-align:center;min-width:35px;color:#275747}
+.vp-tools button[aria-pressed=true]{color:#fff;background:#185d49;border-color:#185d49}
+.vp-guides-overlay{position:fixed;pointer-events:none;overflow:hidden;z-index:8}
+.vp-guides-overlay[hidden],.vp-guides-overlay i[hidden]{display:none}
+.vp-guide-x,.vp-guide-y{position:absolute;pointer-events:none;box-shadow:0 0 1px #fff}
+.vp-guide-x{height:100%;border-left:1px dashed #bc326e;top:0}
+.vp-guide-y{width:100%;border-top:1px dashed #bc326e;left:0}
+.vp-editor{position:fixed;z-index:40;width:min(330px,calc(100vw - 12px));max-height:calc(100vh - 12px);overflow:auto;background:#fff;color:#19392f;border:1px solid #659887;border-radius:9px;box-shadow:0 6px 20px #16392e33;padding:10px;display:grid;gap:6px;font:14px/1.35 "Segoe UI","Microsoft YaHei",sans-serif}
+.vp-editor small{font-size:11px;color:#527365}
+.vp-edit-body{overflow:auto;max-height:32vh;display:grid;gap:3px;padding:2px}
+.vp-edit-body textarea,.vp-edit-body input{box-sizing:border-box;min-width:0;width:100%;border:1px solid #adc7bd;padding:4px 6px;border-radius:4px;color:#162e24;background:#fff;font:inherit}
+.vp-edit-body textarea{resize:vertical;min-height:2.6em}
+.vp-edit-body label{display:grid;align-items:center;gap:5px;grid-template-columns:2.5em 1fr;color:#547266;font-size:12px}
+.vp-edit-actions{display:flex;justify-content:flex-end;gap:5px}
+.vp-edit-actions button{padding:4px 9px}
+#vp-edit-apply{color:white;background:#185d49}

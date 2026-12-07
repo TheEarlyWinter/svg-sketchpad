@@ -1,0 +1,17 @@
+/* The structural editor stays file-based and usable without a clipboard permission. */
+#structure-dialog {width:min(690px,calc(100vw - 28px));max-height:min(88vh,880px);padding:0;border:1px solid var(--line);border-radius:15px;background:var(--paper);color:var(--ink);box-shadow:0 18px 70px #18332938}
+#structure-dialog::backdrop{background:#16352b60}
+#structure-dialog .as-head,#structure-dialog footer {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 18px;border:0;background:#f3f7f3}
+#structure-dialog .as-head h2{margin:0;font-size:19px}#structure-dialog .as-head small,#structure-dialog small{color:var(--muted)}
+#structure-dialog .as-body{padding:0 18px 8px;max-height:calc(88vh - 150px);overflow:auto}
+#structure-dialog .as-body>section{margin:12px 0;padding:11px 14px;border:1px solid var(--line);border-radius:10px}
+#structure-dialog h3{font-size:15px;margin:0 0 7px}#structure-dialog p{margin:12px 0}
+#structure-dialog input:not([type=file]),#structure-dialog textarea{width:100%;margin:5px 0;font-size:13px}
+#structure-dialog textarea{border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical;min-height:68px;font-family:Consolas,monospace}
+#structure-dialog .as-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:5px 0}
+#structure-dialog .as-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#structure-dialog figure{margin:0;background:white;border:1px solid var(--line);padding:5px;border-radius:6px}
+#structure-dialog figure img{display:block;width:100%;height:118px;object-fit:contain}
+#structure-dialog figcaption{font-size:11px;color:var(--muted)}
+#structure-dialog li{overflow-wrap:anywhere;padding:2px 0}#structure-dialog ol{padding-left:24px;margin:8px 0}
+#structure-dialog .as-error{color:#a02e37}#structure-dialog [hidden]{display:none}

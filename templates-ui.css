@@ -81,3 +81,5 @@
 @media(max-width:320px){#template-fields {grid-template-columns:1fr}#templates-dialog .tp-bottom footer small {display:none}}
 @media(max-height:400px){#templates-dialog .tp-bottom {padding-block:5px}#templates-dialog #template-warning {margin-bottom:4px;padding-block:4px}#templates-dialog #template-warning small {display:inline}}
 @media(forced-colors:active){#templates-dialog .tp-card.tp-selected {outline:1px solid Highlight;outline-offset:-2px}}
+
+.tp-grow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:3px 0 10px}.tp-grow button{padding:4px 8px}.tp-grow small{color:#526979}

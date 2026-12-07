@@ -143,6 +143,7 @@
     for(let i=0;i<nodes.length;i++){
       const n=nodes[i],tag=n.localName;
       if(n.namespaceURI!==NS||n.closest(defsSelector))continue;
+      if(globalThis.sketchObjectIsLocked?.(n)){skip('已锁定的图层');continue;}
       if(recipe.font.on&&['svg','g','text','tspan'].includes(tag)){
         const d=declaration(n,'font-size');
         if(d&&(['text','tspan'].includes(tag)||n.querySelector('text'))){

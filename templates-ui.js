@@ -27,6 +27,7 @@
           <section class="tp-editor" aria-labelledby="template-fields-heading">
             <div class="tp-section-title"><h3 id="template-fields-heading" tabindex="-1"><span class="tp-step" aria-hidden="true">2</span> 填写内容</h3>
               <button type="button" class="tp-jump" id="template-go-preview">查看预览 ↓</button></div>
+            <div id="template-grow" class="tp-grow"><button type="button" id="template-grow-plus">+ 加一步</button><button type="button" id="template-grow-minus">移除最后一步</button><small id="template-grow-count" aria-live="polite"></small></div>
             <div id="template-fields"></div>
             <div id="template-empty-help" hidden><span id="template-empty-note"></span>
               <button type="button" id="template-defaults">用示例补齐空项</button></div>
@@ -55,7 +56,9 @@
   const preview = el('template-preview'), error = el('template-error'), warning = el('template-warning');
   const consent = el('template-confirm'), create = el('template-create'), emptyHelp = el('template-empty-help');
   const ids = ['flow', 'compare'];
-  const drafts = new Map(), radios = new Map(), controls = new Map();
+  const drafts = new Map(), radios = new Map(), controls = new Map(), counts = new Map();
+  const size = id => counts.get(id) ?? (id==='flow'?3:2);
+  const schema = spec => api.growFields(spec.id,size(spec.id));
   let api = null, currentSpec = null, objectURL = null, previewSVG = null, installing = false;
 
   function make(tag, classes) {
@@ -92,7 +95,7 @@
     readDraft();
     const raw = drafts.get(currentSpec.id), values = Object.create(null);
     let blanks = 0;
-    for (const f of currentSpec.fields) {
+    for (const f of schema(currentSpec)) {
       const v = raw[f.key].trim();
       if (!v) blanks++;
       values[f.key] = v || '…';  // A visible placeholder, never an implicit default in the finished file.
@@ -101,7 +104,7 @@
     emptyHelp.hidden = !blanks;
     if (blanks) el('template-empty-note').textContent = '有 ' + blanks + ' 项未填，预览以「…」标记。';
     try {
-      const svg = api.render(currentSpec.id, values);
+      const svg = api.render(currentSpec.id, values,size(currentSpec.id));
       if (typeof svg !== 'string' || !svg) throw Error();
       if (svg !== previewSVG || !objectURL) {
         const former = objectURL;
@@ -144,10 +147,15 @@
       drafts.set(spec.id, initial);
     }
     const values = drafts.get(spec.id), fragment = document.createDocumentFragment();
+    const model=schema(spec),n=size(spec.id),isFlow=spec.id==='flow',limit=isFlow?8:6;
+    const plus=el('template-grow-plus'),minus=el('template-grow-minus');
+    plus.textContent=isFlow?'+ 加一步':'+ 加一组';minus.textContent=isFlow?'移除最后一步':'移除最后一组';
+    plus.disabled=n>=limit;minus.disabled=n<=2;el('template-grow-count').textContent=n+' / '+limit+(isFlow?' 步':' 组');
+    for(const f of model)if(!Object.hasOwn(values,f.key))values[f.key]=String(f.value??'');
     radios.get(spec.id).checked = true;
     for (const [id, r] of radios) r.parentElement.classList.toggle('tp-selected', id === spec.id);
     controls.clear(); error.textContent = '';
-    spec.fields.forEach((f, i) => {
+    model.forEach((f, i) => {
       const row = make('div', 'tp-field'), caption = make('div', 'tp-field-caption');
       const label = make('label'), count = make('small', 'tp-count'), input = make('input');
       input.type = 'text'; input.id = 'template-input-' + i;
@@ -181,7 +189,7 @@
     if (typeof api?.render !== 'function' || specs.some(s => !s || !s.fields?.length)) {
       notify('图表模板未能载入，当前画布未改变。'); return;
     }
-    drafts.clear(); controls.clear(); radios.clear(); currentSpec = null; options.replaceChildren();
+    drafts.clear(); counts.clear(); controls.clear(); radios.clear(); currentSpec = null; options.replaceChildren();
     for (const spec of specs) addOption(spec);
     consent.checked = false; error.textContent = ''; checkDirty();
     dialog.showModal(); activate(specs[0]);
@@ -189,12 +197,21 @@
   }
   function close() { if (dialog.open) dialog.close(); }
   trigger.addEventListener('click', open);
+  function grow(delta){
+    if(!currentSpec)return;
+    const spec=currentSpec,n=size(spec.id),limit=spec.id==='flow'?8:6, next=n+delta;
+    if(next<2||next>limit)return;
+    readDraft();counts.set(spec.id,next);activate(spec);
+    if(delta>0){const fields=schema(spec);controls.get(fields[fields.length-2].key)?.input.focus();}
+  }
+  el('template-grow-plus').onclick=()=>grow(1);
+  el('template-grow-minus').onclick=()=>grow(-1);
   el('template-close').addEventListener('click', close);
   consent.addEventListener('change', () => { checkDirty(); updateButton(); });
   el('template-defaults').addEventListener('click', () => {
     if (!currentSpec) return;
     let first;
-    for (const f of currentSpec.fields) {
+    for (const f of schema(currentSpec)) {
       const input = controls.get(f.key).input;
       if (!input.value.trim()) { input.value = String(f.value ?? ''); input.removeAttribute('aria-invalid'); first ||= input; }
     }
@@ -212,7 +229,7 @@
     e.preventDefault(); if (!dialog.open || installing || !currentSpec) return;
     error.textContent = ''; readDraft();
     const spec = currentSpec, raw = drafts.get(spec.id), values = Object.create(null);
-    for (const f of spec.fields) {
+    for (const f of schema(spec)) {
       const input = controls.get(f.key).input, v = raw[f.key].trim();
       if (!v || raw[f.key].length > f.maxLength) {
         input.setAttribute('aria-invalid', 'true');
@@ -227,7 +244,7 @@
     if (!previewSVG) { previewNow(); if (!previewSVG) return; }
     installing = true; updateButton();
     try {
-      const svg = api.render(spec.id, values);
+      const svg = api.render(spec.id, values,size(spec.id));
       install(svg, safeName(spec, values), false);
     } catch {
       installing = false; updateButton(); error.textContent = '未能创建图表，请检查输入后重试。'; return;

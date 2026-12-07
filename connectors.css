@@ -7,3 +7,7 @@
 .cnx-warning{flex-basis:100%;color:#835319}.cnx-warning[hidden],.cnx-outline[hidden]{display:none}
 .cnx-outline{position:fixed;box-sizing:border-box;pointer-events:none;border:2px dashed #0c7958;outline:1px solid #fff;outline-offset:1px;z-index:80}
 @media(forced-colors:active){.cnx-button[aria-pressed=true],.cnx-outline{outline:2px solid Highlight}}
+
+#connector-inspector{margin:10px 0;padding:9px;border:1px solid #bad0c3;border-radius:9px;display:grid;gap:5px}#connector-inspector[hidden]{display:none}#connector-inspector legend{color:#24543e;font-weight:650}#connector-inspector label{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:center;gap:6px;font-size:13px}#connector-inspector :is(select,input){width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:4px}#connector-inspector button{justify-self:start}
+#connector-tools #draw-orthogonal::before{content:'⌞'}#connector-tools #draw-branch::before{content:'⋔'}#connector-tools #finish-branch{background:#215e4a;color:#fff;border-color:#215e4a}#connector-tools #finish-branch::before{content:none}#connector-tools #finish-branch:hover{background:#164e3c}#connector-tools #finish-branch:disabled{opacity:.52;cursor:not-allowed}#connector-tools #finish-branch[hidden]{display:none}
+.cnx-target-outline{border-style:solid;border-color:#5b5a9d;background:rgb(121 119 194 / 8%)}@media(forced-colors:active){.cnx-target-outline{border-style:dotted}}

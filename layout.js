@@ -57,7 +57,7 @@
   const isLink = n => !!(globalThis.sketchIsConnector?.(n) || n.matches?.('path[data-sketch-connector="1"]'));
   // A tspan is a text run, not an independent graphical object in all SVG renderers.
   const wholeText = n => n?.localName === 'tspan' ? n.closest('text') : n;
-  const pickable = n => valid(n) && !isLink(n);
+  const pickable = n => valid(n) && !isLink(n) && !globalThis.sketchObjectPickBlocked?.(n) && !globalThis.sketch14CaptionText?.(n);
   const soon = () => { if (!raf) raf = requestAnimationFrame(paint); };
   const fail = msg => { throw Error(msg); };
   const finite = (...v) => v.every(Number.isFinite);
@@ -160,7 +160,7 @@
     ui();
   }
   globalThis.sketchLayoutSync=sync;
-  globalThis.sketchLayoutHas=n=>members.size>=2&&members.has(n); globalThis.sketchLayoutMembers=()=>[...members];
+  globalThis.sketchLayoutHas=n=>members.size>=2&&members.has(n); globalThis.sketchLayoutMembers=()=>[...members]; globalThis.sketchObjectChooseMany=items=>{const a=[...items];return a.every(pickable)&&choose(a)};
   function stopMode() { frameMode=false; abortGesture(); ui(); }
   globalThis.sketchLayoutCancelMode=stopMode;
   globalThis.sketchLayoutReset=()=>{abortGesture();members.clear();frameMode=false;ui();};
@@ -267,7 +267,7 @@
     } catch(ex) {notify(ex.message);}
   }
 
-  function hitOf(e) { const n=wholeText(e.target.closest?.(shapeSelector));return valid(n)?n:null; }
+  function hitOf(e) { let n=wholeText(e.target.closest?.(shapeSelector));if(valid(n)&&globalThis.sketch14Pick)n=globalThis.sketch14Pick(n,e,false);return valid(n)?n:null; }
   function capture(id) {try{stage.setPointerCapture(id);}catch{/* synthetic input */}}
   function release(id) {try{if(stage.hasPointerCapture(id))stage.releasePointerCapture(id);}catch{/* already released */}}
   function take(e) {if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();}
@@ -319,8 +319,9 @@
     return false;
   };
   function previewMove(d,e) {
-    const dx=e.clientX-d.sx,dy=e.clientY-d.sy;
-    if(!d.moved&&Math.hypot(dx,dy)<3)return false;
+    if(!d.moved&&Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<3)return false;
+    const g=globalThis.sketchGuidePointer?.(d,e,d.list.map(r=>r.n),d.sx,d.sy);
+    const dx=(g?.x??e.clientX)-d.sx,dy=(g?.y??e.clientY)-d.sy;
     d.moved=true;
     for(const r of d.list) {r.dx=d.toRoot.a*dx+d.toRoot.c*dy;r.dy=d.toRoot.b*dx+d.toRoot.d*dy;}
     write(d.list);soon();return true;
@@ -356,7 +357,7 @@
   stage.addEventListener('pointercancel',interrupted,true);stage.addEventListener('lostpointercapture',interrupted,true);
   window.addEventListener('blur',abortGesture);
   window.addEventListener('keydown',e=>{
-    if(document.querySelector('dialog[open]')||e.target?.matches?.('input,textarea,select,[contenteditable=true]'))return;
+    if(document.querySelector('dialog[open]')||e.target?.matches?.('input,textarea,select,[contenteditable=true]')||e.target?.closest?.('.b14-popup'))return;
     if(e.key==='Escape'&&(frameMode||gesture||members.size>=2)) {
       take(e);const hadGesture=!!gesture||frameMode;stopMode();
       if(!hadGesture) choose([]);notify(hadGesture?'已取消此次操作。':'已取消多选。');return;

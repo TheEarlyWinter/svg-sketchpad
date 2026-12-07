@@ -1,0 +1,7 @@
+#sketch-print-sheet{display:none!important}
+@media print{
+ html.sketch-printing-art,html.sketch-printing-art body{margin:0!important;padding:0!important;border:0!important;background:white!important;min-width:0!important;min-height:0!important;overflow:visible!important;display:block!important}
+ html.sketch-printing-art body>*{display:none!important}
+ html.sketch-printing-art dialog::backdrop{display:none!important;background:transparent!important}
+ html.sketch-printing-art body>#sketch-print-sheet{display:block!important;position:static!important;outline:0!important;border:0!important;margin:0!important;padding:0!important;break-inside:avoid;overflow:hidden!important;color:black;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

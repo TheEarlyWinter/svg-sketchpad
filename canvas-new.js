@@ -10,6 +10,7 @@
     ['wide', [1280, 720]],
     ['square', [1080, 1080]],
     ['portrait', [720, 1280]],
+    ['single', [321, 241]], ['double', [673, 505]], ['toc', [312, 168]],
   ]);
   const limit = 4096;
   const d = document.createElement('dialog');
@@ -27,6 +28,9 @@
         <option value="wide">宽屏 16:9 · 1280 × 720</option>
         <option value="square">正方形 · 1080 × 1080</option>
         <option value="portrait">竖版 9:16 · 720 × 1280</option>
+        <option value="single">论文单栏 · 8.5 cm（约 241 pt），默认 4:3</option>
+        <option value="double">论文双栏 · 17.8 cm（约 504 pt），默认 4:3</option>
+        <option value="toc">TOC 图 · 8.25 × 4.45 cm</option>
         <option value="custom">自定义尺寸</option>
       </select>
       <div class="cn-dims">
@@ -98,7 +102,9 @@
     try {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('width', String(w)); svg.setAttribute('height', String(h));
-      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      const paper={single:[8.5,6.375],double:[17.8,13.35],toc:[8.25,4.45]}[presets.value];
+      if(paper){svg.setAttribute('width',paper[0]+'cm');svg.setAttribute('height',paper[1]+'cm');svg.setAttribute('viewBox','0 0 '+paper.map(cm=>+(cm*96/2.54).toFixed(6)).join(' '));}
+      else svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
       // XMLSerializer emits xmlns. No white rect or editor UI belongs in a blank drawing.
       install(new XMLSerializer().serializeToString(svg), '未命名画布.svg', false);
       d.close();
